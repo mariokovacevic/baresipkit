@@ -59,6 +59,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The XCFramework's `libBaresipKitCore.a` exports only the C API of `baresip_kit.h`. It is one
+  object linked with `ld -r`, in which libre, baresip, OpenSSL and Opus are local. Before, the
+  archive exported all of them, so an app that also links its own OpenSSL (or libre) had some of
+  its calls bound to the copy inside BaresipKitCore, mixing two OpenSSL versions in one process.
 - A DTMF digit sent in the `.auto` mode that goes out as SIP INFO, because the peer did not
   negotiate telephone-event, reports `viaSIPInfo` (Kotlin `viaSipInfo`) as `true`; before, only
   the `.sipInfo` mode did (patch 0029).

@@ -105,6 +105,10 @@ apply_patches() {
 }
 
 slice_flags() {
+  # Apple clang still puts tentative definitions in common blocks, which
+  # `ld -r` leaves external whatever the export list says (see link_core).
+  NO_COMMON=""
+  [[ "$PLATFORM" == "ios" ]] && NO_COMMON="-fno-common"
   case "$1" in
     ios-arm64)
       SDK=iphoneos; ARCH=arm64; MIN_FLAG="-mios-version-min=$IOS_DEPLOYMENT_TARGET"
@@ -158,6 +162,9 @@ cmake_common() {
       args+=(-DHAVE_THREADS_FUN=OFF -DBSK_HAVE_THREADS_FUN=OFF)
     fi
   fi
+  if [[ -n "$NO_COMMON" ]]; then
+    args+=(-DCMAKE_C_FLAGS="$NO_COMMON" -DCMAKE_OBJC_FLAGS="$NO_COMMON")
+  fi
   printf '%s\n' "${args[@]}"
 }
 
@@ -185,7 +192,7 @@ build_openssl() {
       --openssldir="$OPENSSL_CONFIG_DIR" \
       no-shared no-dso no-engine no-module no-apps no-tests no-docs no-legacy \
       no-comp no-ssl3 no-weak-ssl-ciphers no-ui-console no-autoload-config \
-      no-async no-quic $MIN_FLAG "$PREFIX_MAP" >/dev/null)
+      no-async no-quic $MIN_FLAG $NO_COMMON "$PREFIX_MAP" >/dev/null)
   local plugin_dirs=(ENGINESDIR="$OPENSSL_PLUGIN_DIR" MODULESDIR="$OPENSSL_PLUGIN_DIR")
   ${ndk_env[@]+"${ndk_env[@]}"} make -C "$bdir" -j"$JOBS" "${plugin_dirs[@]}" build_libs >/dev/null
   ${ndk_env[@]+"${ndk_env[@]}"} make -C "$bdir" "${plugin_dirs[@]}" install_dev >/dev/null
@@ -233,7 +240,7 @@ build_libvpx() {
   (cd "$bdir" && ${tools[@]+"${tools[@]}"} "$src/configure" ${target:+--target=$target} --prefix="$prefix" \
       --disable-examples --disable-tools --disable-docs --disable-unit-tests \
       --enable-vp8 --disable-vp9 --enable-pic --disable-shared --enable-static \
-      --extra-cflags="$PREFIX_MAP" >/dev/null)
+      --extra-cflags="$PREFIX_MAP${NO_COMMON:+ $NO_COMMON}" >/dev/null)
   ${tools[@]+"${tools[@]}"} make -C "$bdir" -j"$JOBS" >/dev/null
   ${tools[@]+"${tools[@]}"} make -C "$bdir" install >/dev/null
 }
@@ -278,6 +285,49 @@ build_facade() {
   cp "$bdir/libbaresipkitcore.a" "$prefix/lib/libbaresipkitcore.a"
 }
 
+# The public C API: every function baresip_kit.h declares with BSK_EXPORT, in
+# the linker's spelling. The Swift package sees the core only through this
+# header (module BaresipKitCore), so these are all the symbols it can refer to.
+# Derived from the preprocessed header, so the list follows the header.
+export_list() {
+  local list="$OUT_DIR/exported_symbols.txt"
+  xcrun clang -E -x c "$ROOT/Core/include/baresip_kit.h" \
+    | awk '/^# [0-9]+ "/ { main = ($3 ~ /baresip_kit\.h"$/); next } main' \
+    | tr '\n' ' ' | tr ';' '\n' | grep -F '__attribute__((visibility("default")))' \
+    | sed -E 's/__attribute__\(\(visibility\("default"\)\)\)//
+              s/^([^(]*[^A-Za-z0-9_(])?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\(.*/_\2/' \
+    | LC_ALL=C sort -u > "$list"
+  local declared
+  declared="$(grep -c '^BSK_EXPORT ' "$ROOT/Core/include/baresip_kit.h")"
+  [[ "$(wc -l < "$list" | tr -d ' ')" == "$declared" ]] ||
+    die "$list has $(wc -l < "$list" | tr -d ' ') symbols, baresip_kit.h declares $declared with BSK_EXPORT"
+  grep -qvE '^_bsk_[a-z0-9_]+$' "$list" && die "unexpected name in $list: $(grep -vE '^_bsk_[a-z0-9_]+$' "$list" | head -1)"
+  log "$declared exported symbols from baresip_kit.h"
+}
+
+# Links the facade and everything it needs from baresip, libre, Opus, OpenSSL
+# (and libvpx) into one relocatable object whose only external symbols are the
+# public C API, and archives that object. libre, baresip and OpenSSL stay out of
+# the app's symbol namespace, so an app that links its own OpenSSL or libre
+# keeps resolving to those. Archive members nothing in the facade needs are left
+# out, as an app link would leave them out.
+link_core() {
+  local slice="$1" prefix="$2" archive="$3"; shift 3
+  local obj="$OUT_DIR/$slice/build/BaresipKitCore.o" list="$OUT_DIR/exported_symbols.txt"
+  log "[$slice] linking the core with $(wc -l < "$list" | tr -d ' ') external symbols"
+  rm -f "$obj" "$archive"
+  xcrun --sdk "$SDK" clang -arch "$ARCH" $MIN_FLAG -r -nostdlib \
+    -Wl,-exported_symbols_list,"$list" \
+    -Wl,-force_load,"$prefix/lib/libbaresipkitcore.a" "$@" -o "$obj"
+  local external
+  external="$(nm -gU "$obj" | awk '{ print $NF }' | LC_ALL=C sort)"
+  if [[ "$external" != "$(cat "$list")" ]]; then
+    diff <(echo "$external") "$list" >&2 || true
+    die "[$slice] the external symbols of the core differ from $list (< core, > list)"
+  fi
+  xcrun libtool -static -o "$archive" "$obj"
+}
+
 merge_slice() {
   local slice="$1" prefix="$2"
   local out="$OUT_DIR/$slice/lib"
@@ -291,7 +341,9 @@ merge_slice() {
   if [[ "$SDK" == "android" ]]; then
     ar="$NDK_BIN/llvm-ar"; ranlib="$NDK_BIN/llvm-ranlib"
   fi
-  if [[ "$PLATFORM" == "ios" || ( "$PLATFORM" == "host" && "$(uname -s)" == Darwin ) ]]; then
+  if [[ "$PLATFORM" == "ios" ]]; then
+    link_core "$slice" "$prefix" "$out/libBaresipKitCore.a" "${libs[@]:1}"
+  elif [[ "$PLATFORM" == "host" && "$(uname -s)" == Darwin ]]; then
     xcrun libtool -static -no_warning_for_no_symbols -o "$out/libBaresipKitCore.a" "${libs[@]}"
   else
     rm -f "$out/libBaresipKitCore.a"
@@ -378,6 +430,9 @@ main() {
   fi
   apply_patches re
   apply_patches baresip
+  if [[ "$PLATFORM" == "ios" ]]; then
+    export_list
+  fi
 
   for slice in $SLICES; do
     slice_flags "$slice"
