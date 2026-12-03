@@ -6,83 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- `BaresipNATConfiguration.rtpTimeoutPrefersAudio` (Kotlin
-  `BaresipNatConfiguration.rtpTimeoutPrefersAudio`, C `rtp_timeout_prefers_audio` in
-  `bsk_account_config`, capability `nat.rtp-timeout-prefers-audio`, C ABI 0.14): while a call's
-  audio is sent and received, the RTP timeout watches the audio only, so a peer that stops its
-  video without a new offer does not end the call. A call whose audio is off, on hold or one-way
-  keeps the timeout on its video, counted from the moment the audio stopped being watched. Off by
-  default, where video that stops ends the call as before; both sample apps turn it on ("Keep
-  the call when video stops" on the Account screen). baresip checks the rule itself at every
-  timeout check (patch 0032), so it follows every new offer and answer.
-
-### Changed
-
-- Both sample apps live in `Examples/`: the iOS sample in `Examples/iOS` (before
-  `Examples/SampleApp`) and the Android sample in `Examples/Android`, still built by the Gradle
-  project in `Android/` as `:sample`. `Examples/README.md` says what is where.
-- The sample apps no longer carry a product name of their own. The Android sample has the
-  Gradle project `:sample`, the package and
-  application ID `io.github.mariokovacevic.baresipkit.sample` and the name "BaresipKit Sample",
-  as on iOS. A local deployment profile now goes in `Examples/Android/src/local/` with the package
-  `io.github.mariokovacevic.baresipkit.sample.local`. Both apps say "the app" in their texts;
-  the libraries are unchanged.
-- The iOS release workflow is `release-ios.yml` and shows as "Release iOS" in the Actions tab
-  (before `release.yml` and "Release"), named like `release-android.yml` and "Release Android".
-- Repository layout with no primary platform: the Swift package's sources, tests, API baseline
-  and scripts moved to `Apple/` (before `Sources/`, `Tests/BaresipKitTests`, `API/Swift`), next
-  to `Android/`; the shared build, patches and core tests moved under `Core/` (`Core/Build/`,
-  `Core/Patches/`, `Core/Tests/`, before `Build/`, `Patches/` and `Tests/Core`, `Tests/Fuzz`,
-  `Tests/Integration`). `Package.swift` stays at the root, so the package URL is unchanged. The
-  build writes to `Core/Build/out`; delete an old `Build/` folder after updating.
-- The build script for the C core is `Core/Build/build-core.sh` (before
-  `build-xcframework.sh`): it builds the core for Apple platforms, Android and the host, not
-  only the XCFramework. It also accepts a relative `OUT_DIR` and `DEPS_DIR`.
-- Documentation with the same guides per platform: `Docs/Apple/` and `Docs/Android/` each have
-  `Setup.md`, `Building.md` and `Releasing.md` (before `Docs/iOS.md` and `Docs/Android.md`), and
-  `Docs/Core/` has the core build, the C ABI and the compatibility matrix.
-- CI keeps Gradle's downloads (Gradle itself, plugins and dependencies) in the Actions cache, and
-  runs Gradle through `Android/Scripts/gradlew-retry.sh`, which runs it again when a download
-  failed. Twice an emulator job had failed because a Gradle plugin could not be downloaded,
-  before any test ran. The Android release workflow builds through the same script; the
-  publishing step is not repeated.
-- Documentation for publishers: `Docs/Limitations.md` lists what the app's publisher handles
-  (export rules for encryption, consent to recording, personal data, emergency calls), the app
-  checklists point to it, `README.md` says that BaresipKit is not affiliated with the baresip
-  project, and `CONTRIBUTING.md` says under which license contributions are accepted. The README
-  and the Android checklist no longer ask for an OpenSSL NOTICE file; OpenSSL 3 has none.
-- `CONTRIBUTING.md` has the rule for behaviour that only some deployments need: an option that
-  is off by default, tested with both values, and turned on in the sample apps.
-  `Examples/README.md` lists the options the samples turn on.
-
-### Fixed
-
-- A DTMF digit sent in the `.auto` mode that goes out as SIP INFO, because the peer did not
-  negotiate telephone-event, reports `viaSIPInfo` (Kotlin `viaSipInfo`) as `true`; before, only
-  the `.sipInfo` mode did (patch 0029).
-- C ABI: a `bsk_*` call that answers, holds or changes a call from the `bsk_event_handler` for
-  `BSK_MEDIA_AUDIO_STARTED` no longer hangs the engine thread. baresip delivered that event
-  while holding its RTP receiver mutex, which those operations take too, so an app that
-  answered an incoming call from the callback as soon as its early media arrived never sent
-  the 200, and every later call into the engine blocked (patch 0030). The Swift and Kotlin SDKs
-  hand events to the app outside that callback and were not affected.
-- A call held for longer than `rtpTimeout` and then resumed is no longer ended at once with an
-  RTP timeout: the time on hold does not count (patch 0031).
-- `BaresipPhone.activeCall` (Swift and Kotlin) follows a swap on the system call screen: when the
-  active call is on hold and another call resumes or connects, that call becomes active. Before,
-  the active call stayed on the held call, so the camera and mute buttons of a call screen changed
-  the held call, and when the resumed call ended before it was connected, the other call stayed on
-  hold instead of being resumed. A swap made while `run()` was not running is read from the
-  engine when it runs again.
-- Sample apps: the transfer screen lists the saved doors, the contacts and up to four recent
-  calls, without the current call and without an address twice; two addresses are the same when
-  user and domain match.
-- `rtpTimeout` of zero is documented as what it is, the default of 30 seconds, and the samples
-  show it as "Default". The setup guide and the samples said it turned the timeout off.
-
-## [1.0.0-rc.1] - 2026-11-14
+## [1.0.0-rc.1] - 2026-12-04
 
 Release candidate for 1.0.0, the first stable release. The public Swift and Kotlin API is frozen
 and follows [Docs/STABILITY.md](Docs/STABILITY.md).
@@ -321,6 +245,15 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
 - A release workflow that requires a green CI run, uploads the assets to a draft release before
   it pushes the commit and the tag in one atomic push, and can be run again after a failure.
 - OpenSSL is built with `no-autoload-config` and without the build path in the library.
+- `BaresipNATConfiguration.rtpTimeoutPrefersAudio` (Kotlin
+  `BaresipNatConfiguration.rtpTimeoutPrefersAudio`, C `rtp_timeout_prefers_audio` in
+  `bsk_account_config`, capability `nat.rtp-timeout-prefers-audio`, C ABI 0.14): while a call's
+  audio is sent and received, the RTP timeout watches the audio only, so a peer that stops its
+  video without a new offer does not end the call. A call whose audio is off, on hold or one-way
+  keeps the timeout on its video, counted from the moment the audio stopped being watched. Off by
+  default, where video that stops ends the call as before; both sample apps turn it on ("Keep
+  the call when video stops" on the Account screen). baresip checks the rule itself at every
+  timeout check (patch 0032), so it follows every new offer and answer.
 
 ### Changed
 
@@ -404,6 +337,50 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
 - Android: `Docs/Android.md` has sections on TLS and certificates, NAT traversal, incoming calls
   on Android 14 and later, and what each library adds to the merged manifest; every public
   declaration has KDoc.
+- Both sample apps live in `Examples/`: the iOS sample in `Examples/iOS` (before
+  `Examples/SampleApp`) and the Android sample in `Examples/Android`, still built by the Gradle
+  project in `Android/` as `:sample`. `Examples/README.md` says what is where.
+- The sample apps no longer carry a product name of their own. The Android sample has the
+  Gradle project `:sample`, the package and
+  application ID `io.github.mariokovacevic.baresipkit.sample` and the name "BaresipKit Sample",
+  as on iOS. A local deployment profile now goes in `Examples/Android/src/local/` with the package
+  `io.github.mariokovacevic.baresipkit.sample.local`. Both apps say "the app" in their texts;
+  the libraries are unchanged.
+- The iOS release workflow is `release-ios.yml` and shows as "Release iOS" in the Actions tab
+  (before `release.yml` and "Release"), named like `release-android.yml` and "Release Android".
+- Repository layout with no primary platform: the Swift package's sources, tests, API baseline
+  and scripts moved to `Apple/` (before `Sources/`, `Tests/BaresipKitTests`, `API/Swift`), next
+  to `Android/`; the shared build, patches and core tests moved under `Core/` (`Core/Build/`,
+  `Core/Patches/`, `Core/Tests/`, before `Build/`, `Patches/` and `Tests/Core`, `Tests/Fuzz`,
+  `Tests/Integration`). `Package.swift` stays at the root, so the package URL is unchanged. The
+  build writes to `Core/Build/out`; delete an old `Build/` folder after updating.
+- The build script for the C core is `Core/Build/build-core.sh` (before
+  `build-xcframework.sh`): it builds the core for Apple platforms, Android and the host, not
+  only the XCFramework. It also accepts a relative `OUT_DIR` and `DEPS_DIR`.
+- Documentation with the same guides per platform: `Docs/Apple/` and `Docs/Android/` each have
+  `Setup.md`, `Building.md` and `Releasing.md` (before `Docs/iOS.md` and `Docs/Android.md`), and
+  `Docs/Core/` has the core build, the C ABI and the compatibility matrix.
+- CI keeps Gradle's downloads (Gradle itself, plugins and dependencies) in the Actions cache, and
+  runs Gradle through `Android/Scripts/gradlew-retry.sh`, which runs it again when a download
+  failed. Twice an emulator job had failed because a Gradle plugin could not be downloaded,
+  before any test ran. The Android release workflow builds through the same script; the
+  publishing step is not repeated.
+- Documentation for publishers: `Docs/Limitations.md` lists what the app's publisher handles
+  (export rules for encryption, consent to recording, personal data, emergency calls), the app
+  checklists point to it, `README.md` says that BaresipKit is not affiliated with the baresip
+  project, and `CONTRIBUTING.md` says under which license contributions are accepted. The README
+  and the Android checklist no longer ask for an OpenSSL NOTICE file; OpenSSL 3 has none.
+- `CONTRIBUTING.md` has the rule for behaviour that only some deployments need: an option that
+  is off by default, tested with both values, and turned on in the sample apps.
+  `Examples/README.md` lists the options the samples turn on.
+
+### Removed
+
+- Media events the core never emitted: `BSK_MEDIA_AUDIO_STOPPED`, `BSK_MEDIA_VIDEO_STARTED`,
+  `BSK_MEDIA_VIDEO_STOPPED` and `BSK_MEDIA_RTP_TIMEOUT` in C, and `BaresipMediaEvent.audioStopped`,
+  `.videoStarted`, `.videoStopped` and `.rtpTimeout` in Swift. The unused `bsk_video_codec` enum
+  is gone too. Code that names them no longer compiles; the remaining values keep their numbers.
+  C ABI 0.11.
 
 ### Fixed
 
@@ -493,6 +470,32 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
   logged under `BaresipKit.camera` instead of silently stopping video; switching to the same
   camera opens it again. The display rotation comes from `DisplayManager` instead of the
   deprecated `WindowManager.defaultDisplay`.
+- The XCFramework's `libBaresipKitCore.a` exports only the C API of `baresip_kit.h`. It is one
+  object linked with `ld -r`, in which libre, baresip, OpenSSL and Opus are local. Before, the
+  archive exported all of them, so an app that also links its own OpenSSL (or libre) had some of
+  its calls bound to the copy inside BaresipKitCore, mixing two OpenSSL versions in one process.
+- A DTMF digit sent in the `.auto` mode that goes out as SIP INFO, because the peer did not
+  negotiate telephone-event, reports `viaSIPInfo` (Kotlin `viaSipInfo`) as `true`; before, only
+  the `.sipInfo` mode did (patch 0029).
+- C ABI: a `bsk_*` call that answers, holds or changes a call from the `bsk_event_handler` for
+  `BSK_MEDIA_AUDIO_STARTED` no longer hangs the engine thread. baresip delivered that event
+  while holding its RTP receiver mutex, which those operations take too, so an app that
+  answered an incoming call from the callback as soon as its early media arrived never sent
+  the 200, and every later call into the engine blocked (patch 0030). The Swift and Kotlin SDKs
+  hand events to the app outside that callback and were not affected.
+- A call held for longer than `rtpTimeout` and then resumed is no longer ended at once with an
+  RTP timeout: the time on hold does not count (patch 0031).
+- `BaresipPhone.activeCall` (Swift and Kotlin) follows a swap on the system call screen: when the
+  active call is on hold and another call resumes or connects, that call becomes active. Before,
+  the active call stayed on the held call, so the camera and mute buttons of a call screen changed
+  the held call, and when the resumed call ended before it was connected, the other call stayed on
+  hold instead of being resumed. A swap made while `run()` was not running is read from the
+  engine when it runs again.
+- Sample apps: the transfer screen lists the saved doors, the contacts and up to four recent
+  calls, without the current call and without an address twice; two addresses are the same when
+  user and domain match.
+- `rtpTimeout` of zero is documented as what it is, the default of 30 seconds, and the samples
+  show it as "Default". The setup guide and the samples said it turned the timeout off.
 
 ### Security
 
@@ -522,14 +525,6 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
   TLS keys (`sip_verify_server`, `sip_cafile`, `sip_capath`, `sip_certificate`,
   `sip_verify_client`). A test server with a self-signed certificate goes in `caCertificatesPEM`.
   The sample apps lose their debug-only "verify server" switch.
-
-### Removed
-
-- Media events the core never emitted: `BSK_MEDIA_AUDIO_STOPPED`, `BSK_MEDIA_VIDEO_STARTED`,
-  `BSK_MEDIA_VIDEO_STOPPED` and `BSK_MEDIA_RTP_TIMEOUT` in C, and `BaresipMediaEvent.audioStopped`,
-  `.videoStarted`, `.videoStopped` and `.rtpTimeout` in Swift. The unused `bsk_video_codec` enum
-  is gone too. Code that names them no longer compiles; the remaining values keep their numbers.
-  C ABI 0.11.
 
 [Unreleased]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.1...main
 [1.0.0-rc.1]: https://github.com/mariokovacevic/baresipkit/commits/v1.0.0-rc.1
