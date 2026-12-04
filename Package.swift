@@ -2,8 +2,8 @@
 import Foundation
 import PackageDescription
 
-let coreReleaseURL = ""
-let coreReleaseChecksum = ""
+let coreReleaseURL = "https://github.com/mariokovacevic/baresipkit/releases/download/v1.0.0-rc.1/BaresipKitCore.xcframework.zip"
+let coreReleaseChecksum = "e0e1ea65f5c80e97d4ac8b64fc33be7caf52a7a1e8169970e0f640d8c8a45ebf"
 
 let localCorePath = "Core/Build/out/BaresipKitCore.xcframework"
 let useLocalCore = coreReleaseURL.isEmpty || ProcessInfo.processInfo.environment["BARESIPKIT_LOCAL_CORE"] == "1"
