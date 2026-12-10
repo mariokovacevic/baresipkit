@@ -1,12 +1,15 @@
 diff --git a/src/call.c b/src/call.c
-index 9c14665..8084d16 100644
+index ade78b0..5a8e069 100644
 --- a/src/call.c
 +++ b/src/call.c
-@@ -502,9 +502,11 @@ static void stream_mnatconn_handler(struct stream *strm, void *arg)
+@@ -506,12 +506,14 @@ static void stream_mnatconn_handler(struct stream *strm, void *arg)
  		if (err) {
  			call_event_handler(call, CALL_EVENT_CLOSED,
  					   "mediaenc failed %m", err);
 +			return;
+ 		}
+ 		else if (stream_is_ready(strm)) {
+ 			stream_start_rtcp(strm);
  		}
  	}
 -	else if (stream_is_ready(strm)) {
