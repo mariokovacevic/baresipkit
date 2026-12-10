@@ -254,9 +254,13 @@ static int run_callee(const char *host)
 		CHECK(BSK_OK ==
 		      bsk_call_get_statistics(e, w.incoming_call, &st));
 		rx = st.audio.rx_packets;
-		usleep(500000);
-		CHECK(BSK_OK ==
-		      bsk_call_get_statistics(e, w.incoming_call, &st));
+		for (i = 0; i < 100; i++) {
+			usleep(50000);
+			CHECK(BSK_OK ==
+			      bsk_call_get_statistics(e, w.incoming_call, &st));
+			if (st.audio.rx_packets > rx + 15)
+				break;
+		}
 		CHECK(st.audio.rx_packets > rx + 15);
 		printf("callee: hears music on hold: PASS (rx %u -> %u)\n", rx,
 		       st.audio.rx_packets);
