@@ -24,7 +24,7 @@ baresip and is not covered.
  5 files changed, 131 insertions(+), 1 deletion(-)
 
 diff --git a/include/baresip.h b/include/baresip.h
-index e1d5ed2..85e8ccc 100644
+index d561ef6..9b363d2 100644
 --- a/include/baresip.h
 +++ b/include/baresip.h
 @@ -152,6 +152,8 @@ bool account_call_transfer(const struct account *acc);
@@ -36,7 +36,7 @@ index e1d5ed2..85e8ccc 100644
  int account_uri_complete_strdup(const struct account *acc, char **strp,
  				const struct pl *uri);
  int account_uri_complete(const struct account *acc, struct mbuf *buf,
-@@ -986,6 +988,7 @@ int  ua_print_status(struct re_printf *pf, const struct ua *ua);
+@@ -987,6 +989,7 @@ int  ua_print_status(struct re_printf *pf, const struct ua *ua);
  int  ua_print_supported(struct re_printf *pf, const struct ua *ua);
  int  ua_update_account(struct ua *ua);
  int  ua_register(struct ua *ua);
@@ -45,7 +45,7 @@ index e1d5ed2..85e8ccc 100644
  void ua_unregister(struct ua *ua);
  void ua_stop_register(struct ua *ua);
 diff --git a/src/account.c b/src/account.c
-index 3596684..36708c5 100644
+index 340d72f..53502b7 100644
 --- a/src/account.c
 +++ b/src/account.c
 @@ -46,6 +46,7 @@ static void destructor(void *arg)
@@ -56,7 +56,7 @@ index 3596684..36708c5 100644
  	mem_deref(acc->uas_user);
  	mem_deref(acc->uas_pass);
  	list_flush(&acc->custom_hdrs);
-@@ -1961,6 +1962,44 @@ const struct list *account_custom_hdrs(const struct account *acc)
+@@ -1968,6 +1969,44 @@ const struct list *account_custom_hdrs(const struct account *acc)
  }
  
  
@@ -102,7 +102,7 @@ index 3596684..36708c5 100644
   * Auto complete a SIP uri, add scheme and domain if missing
   *
 diff --git a/src/core.h b/src/core.h
-index c22060e..41c70b2 100644
+index a64d520..2177014 100644
 --- a/src/core.h
 +++ b/src/core.h
 @@ -87,6 +87,7 @@ struct account {
@@ -122,7 +122,7 @@ index c22060e..41c70b2 100644
  bool reg_isok(const struct reg *reg);
  bool reg_failed(const struct reg *reg);
 diff --git a/src/reg.c b/src/reg.c
-index 2ce1d71..a0d653a 100644
+index 6179867..d9f5df2 100644
 --- a/src/reg.c
 +++ b/src/reg.c
 @@ -19,6 +19,8 @@ struct reg {
@@ -134,7 +134,7 @@ index 2ce1d71..a0d653a 100644
  	char *srv;                   /**< SIP Server id                      */
  	int af;                      /**< Cached address family for SIP conn */
  
-@@ -101,6 +103,17 @@ static bool contact_handler(const struct sip_hdr *hdr,
+@@ -124,6 +126,17 @@ static void update_pub_contact(struct reg *reg, enum sip_transp tp)
  }
  
  
@@ -152,7 +152,7 @@ index 2ce1d71..a0d653a 100644
  static void register_handler(int err, const struct sip_msg *msg, void *arg)
  {
  	struct reg *reg = arg;
-@@ -111,6 +124,10 @@ static void register_handler(int err, const struct sip_msg *msg, void *arg)
+@@ -134,6 +147,10 @@ static void register_handler(int err, const struct sip_msg *msg, void *arg)
  		BEVENT_REGISTER_OK : BEVENT_FALLBACK_OK;
  	enum bevent_ev evfail = reg->regint ?
  		BEVENT_REGISTER_FAIL : BEVENT_FALLBACK_FAIL;
@@ -163,7 +163,7 @@ index 2ce1d71..a0d653a 100644
  
  	if (err) {
  		if (reg->regint)
-@@ -162,6 +179,9 @@ static void register_handler(int err, const struct sip_msg *msg, void *arg)
+@@ -188,6 +205,9 @@ static void register_handler(int err, const struct sip_msg *msg, void *arg)
  			}
  		}
  
@@ -173,9 +173,9 @@ index 2ce1d71..a0d653a 100644
  		bevent_ua_emit(evok, reg->ua,
  			       "%u %r", msg->scode, &msg->reason);
  	}
-@@ -268,6 +288,9 @@ int reg_register(struct reg *reg, const char *reg_uri, const char *params,
- 	if (acc && acc->tcpsrcport)
- 		sipreg_set_srcport(reg->sipreg, acc->tcpsrcport);
+@@ -297,6 +317,9 @@ int reg_register(struct reg *reg, const char *reg_uri, const char *params,
+ 	if (acc && 0 == str_casecmp(account_sipnat(acc), "rport"))
+ 		sipreg_set_contact_rewrite(reg->sipreg, true);
  
 +	if (!err && acc && str_isset(acc->cparams))
 +		err = sipreg_set_contact_params(reg->sipreg, acc->cparams);
@@ -183,7 +183,7 @@ index 2ce1d71..a0d653a 100644
  	if (failed)
  		sipreg_incfailc(reg->sipreg);
  
-@@ -276,7 +299,35 @@ int reg_register(struct reg *reg, const char *reg_uri, const char *params,
+@@ -305,7 +328,35 @@ int reg_register(struct reg *reg, const char *reg_uri, const char *params,
  		return err;
  	}
  
@@ -220,7 +220,7 @@ index 2ce1d71..a0d653a 100644
  }
  
  
-@@ -296,6 +347,8 @@ void reg_stop(struct reg *reg)
+@@ -325,6 +376,8 @@ void reg_stop(struct reg *reg)
  
  	reg->sipreg = mem_deref(reg->sipreg);
  	reg->scode = 0;
@@ -230,10 +230,10 @@ index 2ce1d71..a0d653a 100644
  
  
 diff --git a/src/ua.c b/src/ua.c
-index 4d8441c..b586e4a 100644
+index 96ccb55..8515828 100644
 --- a/src/ua.c
 +++ b/src/ua.c
-@@ -263,6 +263,39 @@ int ua_register(struct ua *ua)
+@@ -265,6 +265,39 @@ int ua_register(struct ua *ua)
  }
  
  
@@ -273,7 +273,6 @@ index 4d8441c..b586e4a 100644
  /**
   * Start fallback registration checks (Cisco-keep-alive) of a User-Agent. These
   * are in the sense of RFC3261 REGISTER requests with expire set to zero. A
-
 -- 
 2.43.0
 

@@ -1,8 +1,8 @@
 diff --git a/src/sipreg/reg.c b/src/sipreg/reg.c
-index 2ebceca..9d22872 100644
+index 02d8d12..988eb1c 100644
 --- a/src/sipreg/reg.c
 +++ b/src/sipreg/reg.c
-@@ -76,12 +76,16 @@ static void destructor(void *arg)
+@@ -153,12 +153,16 @@ static void destructor(void *arg)
  		reg->resph = dummy_handler;
  		reg->terminated = true;
  
@@ -21,7 +21,7 @@ index 2ebceca..9d22872 100644
  			mem_ref(reg);
  			return;
  		}
-@@ -303,11 +307,15 @@ static int send_handler(enum sip_transp tp, struct sa *src,
+@@ -387,11 +391,15 @@ static int send_handler(enum sip_transp tp, struct sa *src,
  	(void)contp;
  	(void)dst;
  
@@ -36,14 +36,14 @@ index 2ebceca..9d22872 100644
 +		reg->tp = tp;
 +		reg->laddr = *src;
 +	}
- 	err = mbuf_printf(mb, "Contact: <sip:%s@%J%s%s%s>;expires=%u%s%s",
- 			  reg->cuser, &reg->laddr, sip_transp_param(reg->tp),
- 			  reg->cparams ? ";" : "",
+ 
+ 	if (sa_isset(&reg->oldaddr, SA_ALL)) {
+ 		err = mbuf_printf(mb,
 diff --git a/test/sipreg.c b/test/sipreg.c
-index 0bac938..781848c 100644
+index 0f01997..fdec3d5 100644
 --- a/test/sipreg.c
 +++ b/test/sipreg.c
-@@ -301,6 +301,90 @@ int test_sipreg_overlap(void)
+@@ -431,6 +431,90 @@ int test_sipreg_overlap(void)
  }
  
  
@@ -135,18 +135,18 @@ index 0bac938..781848c 100644
  {
  	return reg_test(SIP_TRANSP_UDP, 0);
 diff --git a/test/test.c b/test/test.c
-index bf7a123..a563b5a 100644
+index 44c3564..7398bc5 100644
 --- a/test/test.c
 +++ b/test/test.c
-@@ -214,6 +214,7 @@ static const struct test tests[] = {
- 	TEST(test_fmt_trim),
- 	TEST(test_sipevent),
+@@ -220,6 +220,7 @@ static const struct test tests[] = {
+ 	TEST(test_sipreg_contact_rewrite),
+ 	TEST(test_sipreg_contact_rewrite_auth),
  	TEST(test_sipreg_overlap),
 +	TEST(test_sipreg_release_pending),
  	TEST(test_sipreg_tcp),
  #ifdef USE_TLS
  	TEST(test_sipreg_tls),
-@@ -306,6 +307,7 @@ static const struct test tests_integration[] = {
+@@ -313,6 +314,7 @@ static const struct test tests_integration[] = {
  	TEST(test_sip_drequestf_network),
  	TEST(test_sipevent_network),
  	TEST(test_sipreg_overlap),
@@ -155,14 +155,14 @@ index bf7a123..a563b5a 100644
  #ifdef USE_TLS
  	TEST(test_sipreg_tls),
 diff --git a/test/test.h b/test/test.h
-index 8bacbb0..67419c1 100644
+index 22f143f..5c1e652 100644
 --- a/test/test.h
 +++ b/test/test.h
-@@ -326,6 +326,7 @@ int test_sip_transp_wss_verify_host(void);
+@@ -331,6 +331,7 @@ int test_sip_transp_wss_verify_host(void);
  #endif
  int test_sipevent(void);
  int test_sipreg_overlap(void);
 +int test_sipreg_release_pending(void);
  int test_sipreg_udp(void);
- int test_sipreg_tcp(void);
- #ifdef USE_TLS
+ int test_sipreg_contact_rewrite(void);
+ int test_sipreg_contact_rewrite_auth(void);

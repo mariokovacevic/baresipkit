@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The C core is built on libre and baresip v4.14.0 (before v4.13.0). Patch 0020 is gone, because
+  libre frees a request that was released before any response itself now (baresip/re#1660).
+  Patches 0001, 0005, 0006, 0012, 0019, 0021 and 0026 are adapted to the changed upstream code;
+  their behaviour is the same, and the core tests, also those of the patches, pass unchanged.
+- baresip v4.14.0 ends a call that an INVITE with Replaces replaces only when the new call is
+  answered (baresip/baresip#3858), no longer when the INVITE arrives. The core finds the replaced
+  call from the Replaces header, answers the new call as before, and the replaced call still ends
+  with `BSK_END_REPLACED` (Swift `.replaced`, Kotlin `REPLACED`) in an attended transfer.
+
 ## [1.0.0-rc.1] - 2026-12-04
 
 Release candidate for 1.0.0, the first stable release. The public Swift and Kotlin API is frozen
