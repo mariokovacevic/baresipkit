@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-14
+
 ### Added
 
 - The Swift package is published in its own repository, `mariokovacevic/baresipkit-swift`, one
@@ -548,5 +550,6 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
   `sip_verify_client`). A test server with a self-signed certificate goes in `caCertificatesPEM`.
   The sample apps lose their debug-only "verify server" switch.
 
-[Unreleased]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.1...main
+[Unreleased]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.2...main
+[1.0.0-rc.2]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/mariokovacevic/baresipkit/commits/v1.0.0-rc.1
