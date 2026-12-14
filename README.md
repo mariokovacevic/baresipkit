@@ -60,7 +60,7 @@ setup recipes, an app checklist and the sample app.
 Install a released version with Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/mariokovacevic/baresipkit", from: "1.0.0")
+.package(url: "https://github.com/mariokovacevic/baresipkit-swift", from: "1.0.0")
 ```
 
 or with Gradle:
