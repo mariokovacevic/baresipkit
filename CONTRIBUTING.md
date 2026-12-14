@@ -51,6 +51,18 @@ binary.
 Core/Build/build-core.sh
 ```
 
+Swift users install the package from `baresipkit-swift`, a repository that only the release
+workflow writes to; develop here. If you add a source folder to `Apple/Sources`, a target or a
+product, change `Apple/Distribution/Package.swift.in` as well (`Scripts/assemble-distribution.sh`
+fails if the two differ), and keep sources free of paths outside `Apple/Sources`. Check the
+package that users get with:
+
+```bash
+Scripts/test-assemble-distribution.sh
+Scripts/assemble-distribution.sh --out /tmp/dist --version 0.0.0 \
+  --local-core Core/Build/out/BaresipKitCore.xcframework
+```
+
 ```bash
 xcodebuild test -scheme BaresipKit-Package -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
@@ -135,6 +147,8 @@ you may submit it: it is your own work, or its author or your employer allows it
   the core or the patches.
 - [ ] New public API has DocC or KDoc comments, and `CHANGELOG.md` lists renames or removals.
 - [ ] `CHANGELOG.md` has an entry under "Unreleased".
+- [ ] A change to `Apple/Sources` folders, targets or products is also in
+  `Apple/Distribution/Package.swift.in`.
 - [ ] No credentials, real hostnames, IP addresses or phone numbers in code, tests or logs; use
   `example.com` and the documentation address ranges (192.0.2.0/24, 198.51.100.0/24,
   203.0.113.0/24, 2001:db8::/32), and fictional numbers such as `+1 555 0100` to `+1 555 0199`.

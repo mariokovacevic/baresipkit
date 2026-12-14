@@ -5,7 +5,7 @@ platforms release the same version from the same commit, each with its own workf
 
 | Platform | Workflow | Guide | Published to |
 |---|---|---|---|
-| iOS and macOS | `.github/workflows/release-ios.yml` (**Release iOS**) | [Apple/Releasing.md](Apple/Releasing.md) | a GitHub release with the XCFramework, and a tag `v<version>` whose `Package.swift` points at it |
+| iOS and macOS | `.github/workflows/release-ios.yml` (**Release iOS**) | [Apple/Releasing.md](Apple/Releasing.md) | a GitHub release with the XCFramework, a tag `v<version>` whose `Package.swift` points at it, and the Swift package in `baresipkit-swift` (one commit and tag per version) |
 | Android | `.github/workflows/release-android.yml` (**Release Android**) | [Android/Releasing.md](Android/Releasing.md) | Maven Central |
 
 **Release iOS** creates the tag `v<version>`, and **Release Android** builds from that tag, so

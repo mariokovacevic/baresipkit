@@ -6,7 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Swift package is published in its own repository, `mariokovacevic/baresipkit-swift`, one
+  commit and tag per version, assembled by the release workflow from `Apple/Sources`, the
+  licenses and a `Package.swift` that points at the XCFramework of the release. An app that
+  depends on it no longer downloads the Android code. `Scripts/assemble-distribution.sh` builds
+  and checks it, and a CI job builds it for iOS.
+
 ### Changed
+
+- Install the Swift package with `https://github.com/mariokovacevic/baresipkit-swift`; the
+  package name in `.product(name:package:)` is `baresipkit-swift`.
 
 - The C core is built on libre and baresip v4.14.0 (before v4.13.0). Patch 0020 is gone, because
   libre frees a request that was released before any response itself now (baresip/re#1660).

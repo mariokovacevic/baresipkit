@@ -45,7 +45,7 @@ committed API baselines.
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/mariokovacevic/baresipkit", from: "1.0.0")
+.package(url: "https://github.com/mariokovacevic/baresipkit-swift", from: "1.0.0")
 ```
 
 Gradle:

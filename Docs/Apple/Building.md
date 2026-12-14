@@ -32,7 +32,8 @@ target in two ways:
   `BARESIPKIT_LOCAL_CORE=1` is set.
 
 Apps add a checkout as a local package (`.package(path: "../baresipkit")`), or a released version
-by URL. See [Releasing.md](Releasing.md#how-swiftpm-resolves-the-core).
+from `https://github.com/mariokovacevic/baresipkit-swift`, which holds only the Swift package. See
+[Releasing.md](Releasing.md#how-swiftpm-resolves-the-core).
 
 ## Tests
 

@@ -34,8 +34,36 @@ integration guide is [Integration.md](Integration.md).
 
 ## Installation
 
-There is no release yet. Until the first one, build the C core yourself and add the checkout as
-a local package:
+Add the package from the distribution repository, which holds only the Swift package and no
+Android code; it is available from the first release, until then use the local package below. In
+Xcode: File > Add Package Dependencies, enter
+`https://github.com/mariokovacevic/baresipkit-swift` and choose a version. Or in `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/mariokovacevic/baresipkit-swift", from: "x.y.z"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [
+        .product(name: "BaresipKit", package: "baresipkit-swift"),
+        .product(name: "BaresipKitCallKit", package: "baresipkit-swift"),
+        .product(name: "BaresipKitPushKit", package: "baresipkit-swift"),
+        .product(name: "BaresipKitSwiftUI", package: "baresipkit-swift"),
+    ]),
+]
+```
+
+Each version carries the prebuilt XCFramework of the C core as a release asset of
+[mariokovacevic/baresipkit](https://github.com/mariokovacevic/baresipkit/releases); SwiftPM
+downloads it and verifies its checksum, so nothing is built on your machine. The distribution
+repository is assembled by the release workflow and takes no issues or pull requests; the SDK is
+developed in [mariokovacevic/baresipkit](https://github.com/mariokovacevic/baresipkit). See
+[Releasing.md](Releasing.md).
+
+### Building from source
+
+To change the SDK, or to use a commit that is not released, build the C core yourself and add the
+checkout of the SDK repository as a local package:
 
 ```bash
 git clone https://github.com/mariokovacevic/baresipkit.git
@@ -44,7 +72,7 @@ Core/Build/build-core.sh
 ```
 
 Then add the folder in Xcode (File > Add Package Dependencies > Add Local), or in
-`Package.swift`:
+`Package.swift`, where the package is named after the folder:
 
 ```swift
 dependencies: [
@@ -53,18 +81,12 @@ dependencies: [
 targets: [
     .target(name: "MyApp", dependencies: [
         .product(name: "BaresipKit", package: "baresipkit"),
-        .product(name: "BaresipKitCallKit", package: "baresipkit"),
-        .product(name: "BaresipKitPushKit", package: "baresipkit"),
-        .product(name: "BaresipKitSwiftUI", package: "baresipkit"),
     ]),
 ]
 ```
 
 Building the core takes a few minutes; module sets and options are in
-[Core/Building.md](../Core/Building.md). Once releases exist, each GitHub release carries the
-prebuilt XCFramework and `Package.swift` points at it, so
-`.package(url: "https://github.com/mariokovacevic/baresipkit.git", from: "x.y.z")` works
-without building anything. See [Releasing.md](Releasing.md).
+[Core/Building.md](../Core/Building.md).
 
 ## Quick start
 
