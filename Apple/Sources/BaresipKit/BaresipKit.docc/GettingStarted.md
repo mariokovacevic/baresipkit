@@ -12,7 +12,7 @@ arrive later, such as a successful registration or an answered call, come throug
 ### Add the package
 
 Add the package `https://github.com/mariokovacevic/baresipkit-swift` with Swift Package Manager
-and link the `BaresipKit` product. The package downloads the prebuilt C core for the version you
+and link the `BaresipKit` product. The package is available from the first release. The package downloads the prebuilt C core for the version you
 choose. To build the core yourself, see the SDK repository,
 `https://github.com/mariokovacevic/baresipkit`. Add `NSMicrophoneUsageDescription` to the app's
 Info.plist, and `NSCameraUsageDescription` for video. The package includes a privacy manifest for

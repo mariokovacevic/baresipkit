@@ -43,6 +43,24 @@ expect_failure "an environment switch in the manifest" bash -c "echo 'ProcessInf
 expect_failure "a missing source directory" rm -rf "$WORK/bad/Apple/Sources/BaresipKitVideo"
 expect_failure "a missing license" rm -rf "$WORK/bad/LICENSES"
 
+make_links() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do ln -s x "$WORK/bad/Apple/Sources/l$i"; done
+}
+expect_failure "many symbolic links, reported rather than a silent exit" make_links
+grep -q "symbolic links" "$WORK/out.txt" || { echo "FAIL: many links gave no message" >&2; exit 1; }
+
+if "$SCRIPT" --version 1.0.0 --out > "$WORK/out.txt" 2>&1; then
+  echo "FAIL: a missing option value was accepted" >&2
+  exit 1
+fi
+grep -q "Usage" "$WORK/out.txt" || { echo "FAIL: a missing option value gave no usage text" >&2; exit 1; }
+
+mkdir -p "$WORK/rel/BaresipKitCore.xcframework"
+echo x > "$WORK/rel/BaresipKitCore.xcframework/Info.plist"
+(cd "$WORK/rel" && "$SCRIPT" --out "$WORK/rel-out" --version 1.0.0 --local-core BaresipKitCore.xcframework > /dev/null)
+test -f "$WORK/rel-out/BaresipKitCore.xcframework/Info.plist"
+
 if "$SCRIPT" --out "$WORK/good" --version 1.0.0 --url "$URL" --checksum "$SUM" > /dev/null 2>&1; then
   echo "FAIL: a non-empty output directory was accepted" >&2
   exit 1

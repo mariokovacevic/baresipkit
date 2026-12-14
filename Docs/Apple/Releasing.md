@@ -55,8 +55,9 @@ a symbolic link, an `Android/`, `Core/`, `Examples/` or `Tools/` folder, a Gradl
 or a reference to a file outside the package. The script also fails when the template falls
 behind `Package.swift`: change a target in both.
 
-After the release is published, the workflow writes **one commit per version** on `main` of the
-distribution repository (its message names the commit and the run it was assembled from) and tags
+The package is assembled and checked before the release is published, so a defect in it costs
+nothing. After the release is published, the workflow writes **one commit per version** on `main`
+of the distribution repository (its message names the commit and the run it was assembled from) and tags
 it `v<version>`, with one atomic push. The binary stays a release asset of this repository.
 
 - **A run of the same version again** never replaces a tag. If `v<version>` exists in the
@@ -84,7 +85,8 @@ it `v<version>`, with one atomic push. The binary stays a release asset of this 
    Delete both key files afterwards.
 5. Run **Release iOS** as a dry run and check the artifact `swift-distribution-<version>`.
 
-A real run checks the secret and the access to the repository before it publishes anything.
+A real run checks the secret and proves write access before it publishes anything: it pushes an
+empty throwaway branch `preflight/<run id>` to the distribution repository and deletes it.
 
 ## Resuming a failed run
 

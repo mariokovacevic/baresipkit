@@ -101,8 +101,17 @@ jobs:
           chmod 600 "$KEY_DIR/key"
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$KEY_DIR/known_hosts"
           echo "GIT_SSH_COMMAND=ssh -i $KEY_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$KEY_DIR/known_hosts -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
-          GIT_SSH_COMMAND="ssh -i $KEY_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$KEY_DIR/known_hosts -o StrictHostKeyChecking=yes" \
-            git ls-remote "git@github.com:$DIST_REPO.git" > /dev/null
+          export GIT_SSH_COMMAND="ssh -i $KEY_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$KEY_DIR/known_hosts -o StrictHostKeyChecking=yes"
+          PROBE="$RUNNER_TEMP/dist-probe"
+          rm -rf "$PROBE"
+          git init --quiet "$PROBE"
+          git -C "$PROBE" -c user.name=probe -c user.email=probe@example.com commit --quiet --allow-empty -m probe
+          REF="refs/heads/preflight/$GITHUB_RUN_ID"
+          if ! git -C "$PROBE" push --quiet "git@github.com:$DIST_REPO.git" "HEAD:$REF"; then
+            echo "::error::The deploy key cannot write to $DIST_REPO. Add it there with Allow write access. See Docs/Apple/Releasing.md."
+            exit 1
+          fi
+          git -C "$PROBE" push --quiet "git@github.com:$DIST_REPO.git" --delete "$REF"
       - name: Take the XCFramework that CI built and tested
         if: steps.plan.outputs.resume == 'false'
         env:
@@ -153,6 +162,34 @@ jobs:
             Core/Build/out/checksum.txt
             Core/Build/out/SHA256SUMS
             Core/Build/out/notes.md
+      - name: Assemble the Swift distribution package and check that it holds no Android or Core files
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          RESUME: ${{ steps.plan.outputs.resume }}
+        run: |
+          if [[ "$RESUME" == true ]]; then
+            git fetch --quiet origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null || true
+            git switch --detach "refs/tags/$TAG"
+            mkdir -p "$RUNNER_TEMP/checksum"
+            gh release download "$TAG" --pattern checksum.txt --dir "$RUNNER_TEMP/checksum" --clobber
+            CHECKSUM_FILE="$RUNNER_TEMP/checksum/checksum.txt"
+          else
+            CHECKSUM_FILE=Core/Build/out/checksum.txt
+          fi
+          if [[ ! -x Scripts/assemble-distribution.sh ]]; then
+            echo "::error::$TAG has no Scripts/assemble-distribution.sh. Release a new version."
+            exit 1
+          fi
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/BaresipKitCore.xcframework.zip"
+          rm -rf "$RUNNER_TEMP/dist"
+          Scripts/assemble-distribution.sh --out "$RUNNER_TEMP/dist" --version "$VERSION" \
+            --url "$URL" --checksum "$(cat "$CHECKSUM_FILE")"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Upload the Swift distribution package for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: swift-distribution-${{ inputs.version }}
+          path: ${{ runner.temp }}/dist
       - name: Attest the provenance of the assets
         if: steps.plan.outputs.resume == 'false' && inputs.dry_run == false
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
@@ -235,33 +272,6 @@ jobs:
         env:
           TAG: ${{ steps.plan.outputs.tag }}
         run: gh release edit "$TAG" --draft=false --verify-tag
-
-      - name: Assemble the Swift distribution package
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
-        run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
-            git fetch --quiet origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null || true
-            git switch --detach "refs/tags/$TAG"
-          fi
-          if [[ ! -x Scripts/assemble-distribution.sh ]]; then
-            echo "::error::$TAG has no Scripts/assemble-distribution.sh. Release a new version."
-            exit 1
-          fi
-          CHECKSUM_FILE=Core/Build/out/checksum.txt
-          if [[ ! -f "$CHECKSUM_FILE" ]]; then
-            CHECKSUM_FILE="$RUNNER_TEMP/release/checksum.txt"
-          fi
-          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/BaresipKitCore.xcframework.zip"
-          rm -rf "$RUNNER_TEMP/dist"
-          Scripts/assemble-distribution.sh --out "$RUNNER_TEMP/dist" --version "$VERSION" \
-            --url "$URL" --checksum "$(cat "$CHECKSUM_FILE")"
-          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-      - name: Upload the Swift distribution package for review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: swift-distribution-${{ inputs.version }}
-          path: ${{ runner.temp }}/dist
       - name: Publish the Swift distribution package
         if: inputs.dry_run == false
         env:

@@ -54,15 +54,15 @@ verify_tree() {
     [[ -e "$dir/$pattern" ]] || fail "missing '$pattern'"
   done
 
-  found="$(find "$dir" -type l -print | head -5)"
+  found="$(find "$dir" -type l -print | head -5 || true)"
   [[ -z "$found" ]] || fail "symbolic links are not allowed: $found"
 
   for name in "${FORBIDDEN_DIRS[@]}"; do
-    found="$(find "$dir" -type d -name "$name" -not -path "$dir/$LOCAL_CORE_NAME/*" -print | head -5)"
+    found="$(find "$dir" -type d -name "$name" -not -path "$dir/$LOCAL_CORE_NAME/*" -print | head -5 || true)"
     [[ -z "$found" ]] || fail "forbidden directory: $found"
   done
   for name in "${FORBIDDEN_FILES[@]}"; do
-    found="$(find "$dir" -type f -name "$name" -not -path "$dir/$LOCAL_CORE_NAME/*" -print | head -5)"
+    found="$(find "$dir" -type f -name "$name" -not -path "$dir/$LOCAL_CORE_NAME/*" -print | head -5 || true)"
     [[ -z "$found" ]] || fail "forbidden file: $found"
   done
 
@@ -97,6 +97,9 @@ check_template_in_sync() {
 OUT="" VERSION="" URL="" CHECKSUM="" LOCAL_CORE="" VERIFY="" EXPECT_LOCAL=no
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --out | --version | --url | --checksum | --local-core | --verify) [[ $# -ge 2 ]] || usage ;;
+  esac
+  case "$1" in
     --out) OUT="${2:-}"; shift 2 ;;
     --version) VERSION="${2:-}"; shift 2 ;;
     --url) URL="${2:-}"; shift 2 ;;
@@ -119,6 +122,7 @@ fi
 if [[ -n "$LOCAL_CORE" ]]; then
   [[ -z "$URL$CHECKSUM" ]] || usage
   [[ -d "$LOCAL_CORE" ]] || fail "$LOCAL_CORE is not a directory"
+  LOCAL_CORE="$(cd "$LOCAL_CORE" && pwd)"
 else
   [[ "$URL" =~ ^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.zip$ ]] || fail "the URL must be a GitHub release asset ending in .zip"
   [[ "$CHECKSUM" =~ ^[0-9a-f]{64}$ ]] || fail "the checksum must be 64 lowercase hex digits"
