@@ -86,7 +86,9 @@ it `v<version>`, with one atomic push. The binary stays a release asset of this 
 5. Run **Release iOS** as a dry run and check the artifact `swift-distribution-<version>`.
 
 A real run checks the secret and proves write access before it publishes anything: it pushes an
-empty throwaway branch `preflight/<run id>` to the distribution repository and deletes it.
+empty throwaway tag `preflight-<run id>` to the distribution repository and deletes it. It is a
+tag and not a branch because GitHub refuses to delete the default branch, and the first branch
+pushed to an empty repository becomes the default branch.
 
 ## Resuming a failed run
 
