@@ -106,7 +106,7 @@ jobs:
           rm -rf "$PROBE"
           git init --quiet "$PROBE"
           git -C "$PROBE" -c user.name=probe -c user.email=probe@example.com commit --quiet --allow-empty -m probe
-          REF="refs/heads/preflight/$GITHUB_RUN_ID"
+          REF="refs/tags/preflight-$GITHUB_RUN_ID"
           if ! git -C "$PROBE" push --quiet "git@github.com:$DIST_REPO.git" "HEAD:$REF"; then
             echo "::error::The deploy key cannot write to $DIST_REPO. Add it there with Allow write access. See Docs/Apple/Releasing.md."
             exit 1
