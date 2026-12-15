@@ -1,5 +1,5 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,7 +12,11 @@ plugins {
 val local = file("src/local")
 val localProperties =
     Properties().apply {
-        local.resolve("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        local
+            .resolve("local.properties")
+            .takeIf { it.isFile }
+            ?.inputStream()
+            ?.use { load(it) }
     }
 
 android {
