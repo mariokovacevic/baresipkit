@@ -1,5 +1,6 @@
 package io.github.mariokovacevic.baresipkit.sample.model
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.Composable
 import io.github.mariokovacevic.baresipkit.BaresipAccountConfiguration
@@ -14,6 +15,21 @@ interface AppProfile {
     fun configure(telecom: BaresipTelecomConfiguration): BaresipTelecomConfiguration = telecom
 
     fun pushAppId(context: Context): String = context.packageName
+
+    /** The push platform sent as `pn-type`. */
+    fun pushPlatform(): String = "firebase"
+
+    /**
+     * Whether a push message without a call in `BaresipPushCall`'s keys still wakes the engine, for
+     * servers that send a silent push and then the INVITE.
+     */
+    fun wakesOnPush(data: Map<String, String>): Boolean = false
+
+    /** Called once from `Application.onCreate`, for example to get a push token and hand it to [push]. */
+    fun start(
+        application: Application,
+        push: PushReceiver,
+    ) {}
 
     fun accountSection(): (@Composable (CallModel) -> Unit)? = null
 

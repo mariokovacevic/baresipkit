@@ -106,6 +106,8 @@ extension CallModel {
         callKitConfiguration.callUUIDHeader = CallModel.callUUIDHeader
         callKitConfiguration.handleStyle = .phoneNumberWhenNumeric
         callKitConfiguration.ringtoneSound = ringtone.soundFile
+        // Answering never sends the camera; the camera button turns it on during the call.
+        callKitConfiguration.sendsCameraOnAnswer = false
         profile.configure(&callKitConfiguration)
         answerWithCamera = callKitConfiguration.sendsCameraOnAnswer
         let adapter = BaresipCallKitAdapter(engine: engine, configuration: callKitConfiguration)
@@ -119,6 +121,8 @@ extension CallModel {
                                                                   ringtoneName: ringtone.soundFile)
         configuration.callUUIDHeader = CallModel.callUUIDHeader
         configuration.handleStyle = .phoneNumberWhenNumeric
+        // Answering never sends the camera; the camera button turns it on during the call.
+        configuration.sendsCameraOnAnswer = false
         profile.configure(&configuration)
         answerWithCamera = configuration.sendsCameraOnAnswer
         let adapter = BaresipLiveCommunicationAdapter(engine: engine, configuration: configuration)

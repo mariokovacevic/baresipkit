@@ -77,7 +77,8 @@ suspend fun CallModel.answer() {
     val incoming = incomingCall ?: return
     if (telecom == null) activateAppAudio()
     try {
-        incoming.answer(video = incoming.hasVideo || incomingEarlyVideo)
+        // Answering never sends the camera; the camera button turns it on during the call.
+        incoming.answer(video = false)
     } catch (error: Throwable) {
         append("answer failed: $error")
         return

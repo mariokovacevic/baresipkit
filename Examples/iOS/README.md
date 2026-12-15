@@ -39,7 +39,8 @@ for ringing and opening doors, a bell with a keyhole as its icon, and five tabs.
   runs.
 - **Incoming ring** (full screen): the caller's name and how long it rings, See who is there to
   preview the call, receiving the caller's video and audio before answering without sending
-  yours, then Decline, Answer and, for a door with a code, Open door (answers without the
+  yours, then Decline, Answer (without your camera: the camera button turns it on during the
+  call) and, for a door with a code, Open door (answers without the
   camera, sends the code and hangs up). On a phone iOS plays the audio only once CallKit answers
   the call; the simulator plays it while ringing.
 - **In call** (full screen): the other side's video, your camera in the top right corner while

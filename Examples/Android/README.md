@@ -124,3 +124,22 @@ class LocalAppProfile : AppProfile {
 
 Without the class the sample uses `DefaultAppProfile`, which changes nothing.
 
+The profile can also set the push platform sent as `pn-type` (`pushPlatform`), wake the engine for
+pushes that name no call, for servers that send a silent push and then the INVITE (`wakesOnPush`),
+and start its own push service from `Application.onCreate` (`start`), handing the token to the
+`PushReceiver` it gets.
+
+The rest of the folder changes the build when it is there:
+
+- `src/local/local.properties`: `applicationId`, `versionCode` and `versionName` replace the
+  sample's, `dependencies` adds libraries (comma-separated coordinates, such as
+  `com.google.firebase:firebase-messaging:24.1.0`), and `signing.storeFile`,
+  `signing.storePassword`, `signing.keyAlias` and `signing.keyPassword` sign debug and release
+  builds with that keystore.
+- `src/local/res/` holds resources that replace or add to the sample's, for example
+  `values/google_services.xml` with the strings the Google services plugin would generate from a
+  `google-services.json`, or `xml/shortcuts.xml` with another `targetPackage` when the
+  application ID changes.
+- `src/local/AndroidManifest.xml` is merged into the sample's manifest, for example for a
+  `FirebaseMessagingService`.
+

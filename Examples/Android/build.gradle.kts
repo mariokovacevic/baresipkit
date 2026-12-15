@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,6 +7,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// A git-ignored profile for one deployment (see README.md, "A profile for your deployment").
+val local = file("src/local")
+val localProperties =
+    Properties().apply {
+        local.resolve("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+    }
 
 android {
     namespace = "io.github.mariokovacevic.baresipkit.sample"
@@ -21,6 +29,21 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
+        localProperties.getProperty("applicationId")?.let { applicationId = it }
+        localProperties.getProperty("versionCode")?.let { versionCode = it.toInt() }
+        localProperties.getProperty("versionName")?.let { versionName = it }
+    }
+
+    localProperties.getProperty("signing.storeFile")?.let { storeFile ->
+        val localSigning =
+            signingConfigs.create("local") {
+                this.storeFile = file(storeFile)
+                storePassword = localProperties.getProperty("signing.storePassword")
+                keyAlias = localProperties.getProperty("signing.keyAlias")
+                keyPassword = localProperties.getProperty("signing.keyPassword")
+            }
+        buildTypes.getByName("debug").signingConfig = localSigning
+        buildTypes.getByName("release").signingConfig = localSigning
     }
 
     buildFeatures {
@@ -28,8 +51,16 @@ android {
         buildConfig = true
     }
 
-    if (file("src/local/kotlin").isDirectory) {
-        sourceSets.getByName("main").java.srcDir("src/local/kotlin")
+    if (local.resolve("kotlin").isDirectory) {
+        sourceSets.getByName("main").java.srcDir(local.resolve("kotlin"))
+    }
+    // Resources and a manifest of the profile go on the build types, so they can replace the
+    // sample's own resources, which the main source set holds.
+    for (buildType in listOf("debug", "release")) {
+        sourceSets.getByName(buildType) {
+            if (local.resolve("res").isDirectory) res.srcDir(local.resolve("res"))
+            if (local.resolve("AndroidManifest.xml").isFile) manifest.srcFile(local.resolve("AndroidManifest.xml"))
+        }
     }
 
     testOptions {
@@ -81,4 +112,10 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+    localProperties
+        .getProperty("dependencies")
+        ?.split(',')
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.forEach { implementation(it) }
 }

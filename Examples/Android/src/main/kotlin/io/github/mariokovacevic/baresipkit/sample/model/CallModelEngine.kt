@@ -70,6 +70,8 @@ suspend fun CallModel.startEngine() {
                         profile.configure(
                             BaresipTelecomConfiguration {
                                 callUuidHeader = CallModel.CALL_UUID_HEADER
+                                // Answering never sends the camera; the camera button turns it on during the call.
+                                sendsCameraOnAnswer = false
                                 handleStyle = BaresipHandleStyle.PHONE_NUMBER_WHEN_NUMERIC
                             },
                         ),
@@ -146,6 +148,7 @@ fun CallModel.ensurePushAdapter() {
             telecom?.reportIncomingCallFromPush(call.uuid, call.remoteUri, call.displayName, call.hasVideo)
         }.also { created ->
             created.setErrorHandler { step, error -> scope.launch { append("push: $step failed: $error") } }
+            created.updatePlatform(profile.pushPlatform())
             push = created
         }
     adapter.updateToken(token)
@@ -159,7 +162,12 @@ suspend fun CallModel.pushTokenReceived(token: String) {
 
 suspend fun CallModel.pushMessage(data: Map<String, String>): Boolean {
     start()
-    return push?.handle(data) ?: false
+    if (push?.handle(data) == true) return true
+    if (!profile.wakesOnPush(data)) return false
+    val engine = engine ?: return false
+    append("push without a call: waiting for the INVITE")
+    runCatching { engine.prepareForPushWakeUp() }.onFailure { append("push: wake-up failed: $it") }
+    return true
 }
 
 suspend fun CallModel.restartEngine() {

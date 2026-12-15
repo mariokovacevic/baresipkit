@@ -7,6 +7,7 @@ public final class io/github/mariokovacevic/baresipkit/push/BaresipPushAdapter {
 	public final fun setErrorHandler (Lkotlin/jvm/functions/Function2;)V
 	public final fun updateAdditionalContactParameters (Ljava/util/List;)V
 	public final fun updateAppId (Ljava/lang/String;)V
+	public final fun updatePlatform (Ljava/lang/String;)V
 	public final fun updateToken (Ljava/lang/String;)V
 }
 

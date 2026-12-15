@@ -178,8 +178,9 @@ final class CallModel: ObservableObject {
 
     var remoteToken: Data?
     let profile = AppProfiles.current
-    /// Whether answering sends the camera, as configured for the system call screen.
-    var answerWithCamera = true
+    /// Whether answering sends the camera, as configured for the system call screen. The sample
+    /// answers without it; the camera button turns it on during the call.
+    var answerWithCamera = false
     var eventTask: Task<Void, Never>?
     /// Registrations and calls, kept by `BaresipKitSwiftUI`. The call screens read their state
     /// from it; its changes and its calls' changes are passed on as changes of this model.
