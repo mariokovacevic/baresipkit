@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0-rc.3] - 2026-12-15
+
 ### Added
 
 - `BaresipPushAdapter.updatePlatform(platform)` (Kotlin) changes the push platform sent as `pn-type`,
@@ -573,6 +575,7 @@ and follows [Docs/STABILITY.md](Docs/STABILITY.md).
   `sip_verify_client`). A test server with a self-signed certificate goes in `caCertificatesPEM`.
   The sample apps lose their debug-only "verify server" switch.
 
-[Unreleased]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.2...main
+[Unreleased]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.3...main
+[1.0.0-rc.3]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.2...v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/mariokovacevic/baresipkit/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/mariokovacevic/baresipkit/commits/v1.0.0-rc.1
