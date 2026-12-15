@@ -578,6 +578,11 @@ void bsk_call_handle_event(bsk_engine *e, enum bevent_ev ev,
 	if (!c)
 		return;
 
+	/* An outgoing call can get its video object after the context was
+	 * made, so the display is bound to the call again before the
+	 * display can be allocated (on the answer's SDP). */
+	bsk_video_bind_call(c);
+
 	switch (ev) {
 	case BEVENT_CALL_OUTGOING:
 		bsk_call_emit_state(e, c, BSK_CALL_OUTGOING_INIT, NULL);
@@ -886,6 +891,7 @@ static int make_op(bsk_engine *e, void *arg)
 			return ENOMEM;
 		bsk_call_emit_state(e, c, BSK_CALL_OUTGOING_INIT, NULL);
 	}
+	bsk_video_bind_call(c);
 	c->video = ma->video;
 	ma->id = c->id;
 
