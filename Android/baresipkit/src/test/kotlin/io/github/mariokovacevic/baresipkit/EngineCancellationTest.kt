@@ -16,7 +16,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.net.DatagramSocket
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.seconds
@@ -43,8 +42,8 @@ class EngineCancellationTest {
                     .flatMap { it.inetAddresses.toList() }
                     .first { it is java.net.Inet4Address }
                     .hostAddress
-            val port = DatagramSocket(0).use { it.localPort }
-            val unused = DatagramSocket(0).use { it.localPort }
+            val port = HostCore.freePort()
+            val unused = HostCore.freePort()
             val configuration =
                 HostCore.configuration().copy {
                     extraConfiguration = "sip_listen\t\t0.0.0.0:$port"

@@ -8,7 +8,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.net.DatagramSocket
 
 class OutgoingCallTest {
     @Before
@@ -27,7 +26,7 @@ class OutgoingCallTest {
 
     private fun withEngine(body: suspend kotlinx.coroutines.CoroutineScope.(BaresipEngine, EventRecorder, Int) -> Unit) =
         runBlocking {
-            val port = DatagramSocket(0).use { it.localPort }
+            val port = HostCore.freePort()
             val configuration =
                 HostCore.configuration().copy {
                     extraConfiguration = "sip_listen\t\t0.0.0.0:$port"
