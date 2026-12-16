@@ -57,17 +57,20 @@ setup recipes, an app checklist and the sample app.
 | iOS 16 or later; macOS 13 or later on Apple silicon (partial) | Swift 6, Xcode 16, Swift Package Manager | [iOS and macOS setup](Docs/Apple/Setup.md) | [Examples/iOS](Examples/iOS) |
 | Android 9 or later (API 28) | Kotlin, coroutines, Gradle | [Android setup](Docs/Android/Setup.md) | [Examples/Android](Examples/Android/README.md) |
 
-Install a released version with Swift Package Manager:
+Install the current release candidate with Swift Package Manager (in Xcode choose "Exact Version",
+because pre-releases are not offered under "Up to Next Major"):
 
 ```swift
-.package(url: "https://github.com/mariokovacevic/baresipkit-swift", from: "1.0.0")
+.package(url: "https://github.com/mariokovacevic/baresipkit-swift", exact: "1.0.0-rc.3")
 ```
 
 or with Gradle:
 
 ```kotlin
-implementation("io.github.mariokovacevic:baresipkit:1.0.0")
+implementation("io.github.mariokovacevic:baresipkit:1.0.0-rc.3")
 ```
+
+From `1.0.0` on, use `from: "1.0.0"` and `1.0.0`.
 
 Both SDKs build the same C core with the same patches, so SIP, media and NAT behave the same on
 both; only the layers that talk to the operating system differ.

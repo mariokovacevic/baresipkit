@@ -35,9 +35,9 @@ integration guide is [Integration.md](Integration.md).
 ## Installation
 
 Add the package from the distribution repository, which holds only the Swift package and no
-Android code; it is available from the first release, until then use the local package below. In
-Xcode: File > Add Package Dependencies, enter
-`https://github.com/mariokovacevic/baresipkit-swift` and choose a version. Or in `Package.swift`:
+Android code. In Xcode: File > Add Package Dependencies, enter
+`https://github.com/mariokovacevic/baresipkit-swift` and choose a version; a release candidate such as
+`1.0.0-rc.3` needs "Exact Version". Or in `Package.swift`:
 
 ```swift
 dependencies: [
