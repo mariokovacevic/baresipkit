@@ -10,8 +10,8 @@ tagged `v<version>`. **Dry run** is on by default.
 
 1. Checks the version, checks out the tag `v<version>`, and checks `VERSION`, the changelog
    section and the CI result of the commit the release commit is based on.
-2. Builds the core for Android (`MODULE_SET=full`), and builds, ABI-checks and tests the
-   libraries with that version.
+2. Builds the core for the host, which the JVM tests link, and for Android (`MODULE_SET=full`),
+   and builds, ABI-checks and tests the libraries with that version.
 3. Uploads the six AARs, an SPDX SBOM (`baresipkit-android.spdx.json`) and `SHA256SUMS` as the
    workflow artifact `android-release-<version>`.
 4. Without dry run: attests their provenance, signs the publications and **stages** the
