@@ -436,6 +436,29 @@ struct InCallView: View {
 `BaresipVideoView` and give its `renderer` to `engine.setVideoRenderer(_:callID:)`. To change
 the camera without the call object, use `engine.setCamera(.back, callID:)`.
 
+### Picture in Picture
+
+Attach a `BaresipPictureInPicture` to the remote video, and it stays in a small system window when
+the user leaves the app. Keep the object in a view that outlives the call screen, such as the
+root view, and stop it there when the call ends:
+
+```swift
+@StateObject private var pictureInPicture = BaresipPictureInPicture()
+
+BaresipCallVideo(call: call) { view in
+    pictureInPicture.attach(to: view)
+}
+
+RootView()
+    .onChange(of: phone.activeCall == nil) { ended in
+        if ended { pictureInPicture.stop() }
+    }
+```
+
+`pictureInPicture.start()` opens the window from a button, and `onRestore` is called when the user
+returns by tapping it. The camera keeps sending in the window mostly from iOS 18 on; before that,
+iOS pauses it until the user returns. See the DocC article *Video*.
+
 ### Early media preview and door stations
 
 Show and hear a caller before answering, without sending your microphone or camera, by

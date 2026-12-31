@@ -7,6 +7,7 @@ import BaresipKitCallKit
 import BaresipKitLiveCommunication
 import BaresipKitPushKit
 import BaresipKitSwiftUI
+import BaresipKitVideo
 
 struct TLSSnapshot: Equatable {
     let ca: Data?
@@ -168,6 +169,8 @@ final class CallModel: ObservableObject {
     var engineCallScreen: SystemCallScreen?
     var engineRingtone: Ringtone?
     let snapshots = CallSnapshots()
+    let pictureInPicture = BaresipPictureInPicture()
+    var pictureInPictureCall: BaresipCallID?
     var push: BaresipPushKitAdapter? {
         didSet {
             if let remoteToken {
@@ -226,6 +229,7 @@ final class CallModel: ObservableObject {
 
     func start() async {
         guard engine == nil else { return }
+        pictureInPicture.onRestore = { [weak self] in self?.callMinimized = false }
         SampleShortcuts.updateAppShortcutParameters()
         #if DEBUG
             if uiTest {

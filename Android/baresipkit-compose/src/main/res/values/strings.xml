@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="baresipkit_pip_mute">Mute</string>
+    <string name="baresipkit_pip_unmute">Unmute</string>
+    <string name="baresipkit_pip_hang_up">Hang up</string>
+</resources>

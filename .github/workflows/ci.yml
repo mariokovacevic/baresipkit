@@ -230,6 +230,8 @@ jobs:
             grep -q "^OK (" screenshot-test.txt
             adb shell am instrument -w -e class io.github.mariokovacevic.baresipkit.sample.RedialTest io.github.mariokovacevic.baresipkit.sample.test/androidx.test.runner.AndroidJUnitRunner | tee redial-test.txt
             grep -q "^OK (" redial-test.txt
+            adb shell am instrument -w -e class io.github.mariokovacevic.baresipkit.sample.PictureInPictureTest io.github.mariokovacevic.baresipkit.sample.test/androidx.test.runner.AndroidJUnitRunner | tee pip-test.txt
+            grep -q "^OK (" pip-test.txt
             timeout 900 adb shell am instrument -w -e class io.github.mariokovacevic.baresipkit.sample.RegistrationCallTest -e host "$UITEST_HOST" -e caB64 "$UITEST_CA_B64" io.github.mariokovacevic.baresipkit.sample.test/androidx.test.runner.AndroidJUnitRunner | tee registration-test.txt
             mkdir -p build/registration && adb pull /sdcard/Android/data/io.github.mariokovacevic.baresipkit.sample/files/screenshots build/registration || true
             timeout 60 adb exec-out "run-as io.github.mariokovacevic.baresipkit.sample sh -c 'cat files/Logs/*'" < /dev/null > build/registration/sample.log || true

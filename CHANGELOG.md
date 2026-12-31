@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Picture in Picture for video calls, off unless the app uses it. The other side's video stays in a
+  small system window while the user is in another app.
+  - iOS: `BaresipPictureInPicture` in `BaresipKitVideo`, attached to a `BaresipVideoView`.
+  - Android: `rememberBaresipPictureInPicture` in `baresipkit-compose`, with buttons to mute and
+    hang up in the window. `BaresipVideoView` has `videoSize` and `onVideoSize`.
+- Both sample apps use it: the window opens when the app is left during a video call, or with a
+  button on the call screen.
+
+### Changed
+
+- iOS: the camera is captured with multitasking camera access where the system allows it, so it
+  keeps sending in Picture in Picture and beside another app on an iPad. Before, iOS paused it
+  there.
+
 ## [1.0.0-rc.3] - 2026-12-15
 
 ### Added

@@ -111,6 +111,16 @@
             guard let attachment = coordinator.attached,
                   owners[attachment] == ObjectIdentifier(uiView),
                   let engine = coordinator.engine else { return }
+            let owner = ObjectIdentifier(uiView)
+            if uiView.isInPictureInPicture {
+                uiView.detachAfterPictureInPicture = { detach(owner, from: attachment, engine: engine) }
+            } else {
+                detach(owner, from: attachment, engine: engine)
+            }
+        }
+
+        private static func detach(_ owner: ObjectIdentifier, from attachment: Attachment, engine: BaresipEngine) {
+            guard owners[attachment] == owner else { return }
             owners[attachment] = nil
             Task {
                 try? await engine.setVideoRenderer(nil, callID: attachment.callID, local: attachment.local)

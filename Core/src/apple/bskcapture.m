@@ -179,6 +179,10 @@ static NSString *preset_for_size(AVCaptureSession *session,
 		[self.session addInput:self.input];
 	if ([self.session canAddOutput:self.output])
 		[self.session addOutput:self.output];
+#if TARGET_OS_IPHONE
+	if (self.session.isMultitaskingCameraAccessSupported)
+		self.session.multitaskingCameraAccessEnabled = YES;
+#endif
 	[self.session commitConfiguration];
 
 	[self applyFrameRate:dev];

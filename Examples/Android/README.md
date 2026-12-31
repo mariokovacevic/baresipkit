@@ -33,6 +33,8 @@ cd Android
   picture), at most once a second, with Answer, Decline and Open door. A ring that ends unanswered
   leaves a "Missed ring" notification with its last picture. A tap opens the ring screen with the
   live video.
+- Leaving the app from the call screen during a video call, or its Picture in Picture button, keeps
+  the other side's video in a small window with buttons to mute and hang up.
 - Calls start on the loudspeaker. During an audio-only call on the phone's own outputs, the
   proximity sensor moves the audio to the earpiece when the phone is held to the ear, turns the
   screen off with `PROXIMITY_SCREEN_OFF_WAKE_LOCK`, and goes back to the loudspeaker when it moves

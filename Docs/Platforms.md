@@ -24,6 +24,7 @@ from these platform differences:
 | `BaresipCertificateError` | `BaresipCertificateException` | Kotlin names failures as exceptions |
 | `BaresipRedialRequest(activity:)` | `BaresipRedialRequest.from(intent)` | iOS continues the app with a user activity from Recents, Android with a `sip:`/`tel:` intent |
 | `BaresipVideoFrame.pixelBuffer` | `BaresipVideoFrame.planes` | `CVPixelBuffer` exists only on Apple platforms |
+| `BaresipPictureInPicture` | `rememberBaresipPictureInPicture`, `BaresipPictureInPictureState` | iOS shows a separate view in the window, without buttons; Android shrinks the activity and adds mute and hang-up buttons |
 | `CallKit` settings `ringtoneSound`, `iconTemplateImageData`, `includesCallsInRecents`, `maximumCallsPerCallGroup` | none | Self-managed Telecom calls have no system ringer, icon, Recents or call groups; the app rings and shows the call itself (the Android sample does) |
 | `BaresipAppLifecycle.disconnectsOnTermination` | none | Android does not tell an app reliably that it is being ended, so there is no moment to unregister; registrations expire on the server |
 

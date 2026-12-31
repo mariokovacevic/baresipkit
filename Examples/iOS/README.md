@@ -43,6 +43,8 @@ for ringing and opening doors, a bell with a keyhole as its icon, and five tabs.
   call) and, for a door with a code, Open door (answers without the
   camera, sends the code and hangs up). On a phone iOS plays the audio only once CallKit answers
   the call; the simulator plays it while ringing.
+- **Picture in Picture**: leaving the app during a video call, or the button on the call screen,
+  keeps the other side's video in a small system window; a tap returns to the call screen.
 - **In call** (full screen): the other side's video, your camera in the top right corner while
   it is sent (`BaresipSelfView`), the status and whether the call is encrypted, then mute, sound
   output (iPhone, speaker, headphones, Bluetooth, car or the system route picker), your camera,

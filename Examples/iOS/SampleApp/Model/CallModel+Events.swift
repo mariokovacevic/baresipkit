@@ -77,6 +77,9 @@ extension CallModel {
         }
         if state == .released {
             ringingCalls.remove(call)
+            if currentCall == nil || currentCall == call || pictureInPictureCall == call {
+                pictureInPicture.stop()
+            }
             callEnded(call)
         }
         if state == .streamsRunning {

@@ -20,6 +20,10 @@
         private let displayLayer = AVSampleBufferDisplayLayer()
         private let relay = BaresipVideoFrameRelay()
         private let latest = LatestFrame()
+        let forwarded = BaresipVideoFrameRelay()
+        var onWindowChange: (@MainActor () -> Void)?
+        var isInPictureInPicture = false
+        var detachAfterPictureInPicture: (@MainActor () -> Void)?
 
         /// Creates the view.
         ///
@@ -48,6 +52,11 @@
         override public func layoutSubviews() {
             super.layoutSubviews()
             displayLayer.frame = bounds
+        }
+
+        override public func didMoveToWindow() {
+            super.didMoveToWindow()
+            onWindowChange?()
         }
 
         /// How the video fills the view; `.resizeAspect` by default.
@@ -86,6 +95,7 @@
 
         private func relayFrames() {
             let latest = latest
+            let forwarded = forwarded
             let enqueue: @Sendable (SendableBox<CMSampleBuffer>) -> Void
             if #available(iOS 17.0, *) {
                 let renderer = SendableBox(displayLayer.sampleBufferRenderer)
@@ -106,6 +116,7 @@
             }
             relay.setHandlers(onFrame: { frame in
                 latest.frame = frame
+                forwarded.render(frame)
                 guard let sample = BaresipVideoView.makeSample(frame: frame) else { return }
                 enqueue(SendableBox(sample))
             }, onSize: nil)
