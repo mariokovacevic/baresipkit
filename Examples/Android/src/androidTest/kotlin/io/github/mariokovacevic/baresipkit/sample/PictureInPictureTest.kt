@@ -14,6 +14,7 @@ import io.github.mariokovacevic.baresipkit.sample.model.CallModel
 import io.github.mariokovacevic.baresipkit.sample.model.demoRing
 import io.github.mariokovacevic.baresipkit.sample.model.endDemoCall
 import io.github.mariokovacevic.baresipkit.sample.model.seedDemo
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -57,10 +58,32 @@ class PictureInPictureTest {
         val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
         assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", closed)
         application.startActivity(Intent(application, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        val restored = waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isInPictureInPictureMode }
-        val state = "${activity.lifecycle.currentState} pip=${activity.isInPictureInPictureMode} destroyed=${activity.isDestroyed}"
-        assertTrue("$state ${activityTasks()}", restored)
+        val restored = waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED }
+        assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", restored)
         assertNotNull(device.wait(Until.findObject(By.res("tab.doors")), TIMEOUT))
+        assertNextCallOpensAndClosesTheWindow(activity)
+    }
+
+    private fun assertNextCallOpensAndClosesTheWindow(activity: MainActivity) {
+        answerDemoCall()
+        assertNotNull(device.wait(Until.findObject(By.res("call.hangup")), TIMEOUT))
+        device.pressHome()
+        val hidden = waitFor(SETTLE) { activity.lifecycle.currentState == Lifecycle.State.CREATED }
+        assertFalse(activityTasks(), hidden)
+        assertEquals(Lifecycle.State.STARTED, activity.lifecycle.currentState)
+        onMain { endDemoCall() }
+        val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", closed)
+    }
+
+    private fun answerDemoCall() {
+        onMain {
+            seedDemo()
+            demoRing()
+        }
+        assertNotNull(device.wait(Until.findObject(By.res("incoming.answer")), TIMEOUT))
+        device.findObject(By.res("incoming.answer")).click()
+        assertNotNull(device.wait(Until.findObject(By.res("call.pictureInPicture")), TIMEOUT))
     }
 
     private fun activityTasks(): String =
@@ -80,13 +103,7 @@ class PictureInPictureTest {
             scenario.onActivity { activity = it }
             val firstScreen = if (application.model.demoMode) "tab.doors" else "setup.title"
             assertNotNull(device.wait(Until.findObject(By.res(firstScreen)), TIMEOUT))
-            onMain {
-                seedDemo()
-                demoRing()
-            }
-            assertNotNull(device.wait(Until.findObject(By.res("incoming.answer")), TIMEOUT))
-            device.findObject(By.res("incoming.answer")).click()
-            assertNotNull(device.wait(Until.findObject(By.res("call.pictureInPicture")), TIMEOUT))
+            answerDemoCall()
             test(activity)
         }
     }

@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import io.github.mariokovacevic.baresipkit.video.BaresipVideoView
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -43,7 +45,7 @@ public class BaresipPictureInPictureState internal constructor(
     )
     private var enabled by mutableStateOf(false)
 
-    public var isActive: Boolean by mutableStateOf(activity?.isInPictureInPictureMode == true)
+    public var isActive: Boolean by mutableStateOf(activity.isInWindow())
         private set
 
     public val isAvailable: Boolean
@@ -59,12 +61,18 @@ public class BaresipPictureInPictureState internal constructor(
     private val modeChanged =
         Consumer<PictureInPictureModeChangedInfo> { info -> isActive = info.isInPictureInPictureMode }
 
+    private val resumed =
+        LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) isActive = false }
+
     private val leaveHint =
         Runnable { if (startsAutomatically && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enter() }
 
     private val layoutChanged =
         View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-            if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) apply()
+            if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+                if (activity.isInWindow()) isActive = true
+                apply()
+            }
         }
 
     private val receiver =
@@ -120,6 +128,7 @@ public class BaresipPictureInPictureState internal constructor(
         val activity = activity ?: return
         activity.addOnPictureInPictureModeChangedListener(modeChanged)
         activity.addOnUserLeaveHintListener(leaveHint)
+        activity.lifecycle.addObserver(resumed)
         ContextCompat.registerReceiver(activity, receiver, IntentFilter(actionName), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
@@ -127,11 +136,12 @@ public class BaresipPictureInPictureState internal constructor(
         val activity = activity ?: return
         activity.removeOnPictureInPictureModeChangedListener(modeChanged)
         activity.removeOnUserLeaveHintListener(leaveHint)
+        activity.lifecycle.removeObserver(resumed)
         activity.unregisterReceiver(receiver)
         enabled = false
         apply()
         releaseView()
-        if (activity.isInPictureInPictureMode && !activity.isChangingConfigurations && !activity.isFinishing) {
+        if (isActive && !activity.isChangingConfigurations && !activity.isFinishing) {
             activity.moveTaskToBack(false)
         }
     }
@@ -163,7 +173,7 @@ public class BaresipPictureInPictureState internal constructor(
         size?.let { PictureInPictureGeometry.ratio(it.width, it.height) }?.let {
             builder.setAspectRatio(Rational(it.width, it.height))
         }
-        if (!activity.isInPictureInPictureMode) sourceRect(size)?.let { builder.setSourceRectHint(it) }
+        if (!isActive) sourceRect(size)?.let { builder.setSourceRectHint(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(startsAutomatically && isAvailable)
             builder.setSeamlessResizeEnabled(true)
@@ -250,6 +260,8 @@ public fun rememberBaresipPictureInPicture(
         startsAutomatically = startsAutomatically,
     )
 }
+
+private fun ComponentActivity?.isInWindow(): Boolean = this != null && isInPictureInPictureMode && !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
 private tailrec fun Context.componentActivity(): ComponentActivity? =
     when (this) {
