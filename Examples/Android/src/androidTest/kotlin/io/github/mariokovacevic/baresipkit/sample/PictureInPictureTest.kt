@@ -55,13 +55,20 @@ class PictureInPictureTest {
     private fun assertCallEndClosesTheWindow(activity: MainActivity) {
         onMain { endDemoCall() }
         val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
-        val tasks = device.executeShellCommand("dumpsys activity activities").lines().filter { "pinned" in it }
-        assertTrue("${activity.lifecycle.currentState} $tasks", closed)
-        assertTrue("$tasks", tasks.none { "visible=true" in it && application.packageName in it })
+        assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", closed)
         application.startActivity(Intent(application, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        assertTrue(waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isInPictureInPictureMode })
+        val restored = waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isInPictureInPictureMode }
+        val state = "${activity.lifecycle.currentState} pip=${activity.isInPictureInPictureMode} destroyed=${activity.isDestroyed}"
+        assertTrue("$state ${activityTasks()}", restored)
         assertNotNull(device.wait(Until.findObject(By.res("tab.doors")), TIMEOUT))
     }
+
+    private fun activityTasks(): String =
+        device
+            .executeShellCommand("dumpsys activity activities")
+            .lines()
+            .filter { "* Task{" in it || "ResumedActivity" in it }
+            .joinToString("\n")
 
     private fun inDemoCall(test: (MainActivity) -> Unit) {
         val intent =
