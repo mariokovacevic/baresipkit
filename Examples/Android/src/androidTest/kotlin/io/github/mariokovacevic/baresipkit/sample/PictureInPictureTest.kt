@@ -90,7 +90,7 @@ class PictureInPictureTest {
         device
             .executeShellCommand("dumpsys activity activities")
             .lines()
-            .filter { "* Task{" in it || "ResumedActivity" in it }
+            .filter { "* Task{" in it || "ResumedActivity" in it || "* TaskRecord{" in it }
             .joinToString("\n")
 
     private fun inDemoCall(test: (MainActivity) -> Unit) {

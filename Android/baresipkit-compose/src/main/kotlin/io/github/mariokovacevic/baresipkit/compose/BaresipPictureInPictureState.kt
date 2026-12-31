@@ -16,6 +16,7 @@ import android.util.Log
 import android.util.Rational
 import android.util.Size
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,8 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import io.github.mariokovacevic.baresipkit.video.BaresipVideoView
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -61,8 +60,8 @@ public class BaresipPictureInPictureState internal constructor(
     private val modeChanged =
         Consumer<PictureInPictureModeChangedInfo> { info -> isActive = info.isInPictureInPictureMode }
 
-    private val resumed =
-        LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) isActive = false }
+    private val focusChanged =
+        ViewTreeObserver.OnWindowFocusChangeListener { isActive = activity.isInWindow() }
 
     private val leaveHint =
         Runnable { if (startsAutomatically && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) enter() }
@@ -70,7 +69,7 @@ public class BaresipPictureInPictureState internal constructor(
     private val layoutChanged =
         View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
-                if (activity.isInWindow()) isActive = true
+                isActive = activity.isInWindow()
                 apply()
             }
         }
@@ -128,7 +127,8 @@ public class BaresipPictureInPictureState internal constructor(
         val activity = activity ?: return
         activity.addOnPictureInPictureModeChangedListener(modeChanged)
         activity.addOnUserLeaveHintListener(leaveHint)
-        activity.lifecycle.addObserver(resumed)
+        val observer = activity.window.decorView.viewTreeObserver
+        observer.addOnWindowFocusChangeListener(focusChanged)
         ContextCompat.registerReceiver(activity, receiver, IntentFilter(actionName), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
@@ -136,12 +136,13 @@ public class BaresipPictureInPictureState internal constructor(
         val activity = activity ?: return
         activity.removeOnPictureInPictureModeChangedListener(modeChanged)
         activity.removeOnUserLeaveHintListener(leaveHint)
-        activity.lifecycle.removeObserver(resumed)
+        val observer = activity.window.decorView.viewTreeObserver
+        observer.removeOnWindowFocusChangeListener(focusChanged)
         activity.unregisterReceiver(receiver)
         enabled = false
         apply()
         releaseView()
-        if (isActive && !activity.isChangingConfigurations && !activity.isFinishing) {
+        if (activity.isInWindow() && !activity.isChangingConfigurations && !activity.isFinishing) {
             activity.moveTaskToBack(false)
         }
     }
@@ -261,7 +262,11 @@ public fun rememberBaresipPictureInPicture(
     )
 }
 
-private fun ComponentActivity?.isInWindow(): Boolean = this != null && isInPictureInPictureMode && !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+private fun ComponentActivity?.isInWindow(): Boolean = this != null && isInPictureInPictureMode && !hasWindowFocus() && !fillsTheScreen()
+
+private fun ComponentActivity.fillsTheScreen(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        windowManager.currentWindowMetrics.bounds == windowManager.maximumWindowMetrics.bounds
 
 private tailrec fun Context.componentActivity(): ComponentActivity? =
     when (this) {
