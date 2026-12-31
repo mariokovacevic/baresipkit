@@ -20,6 +20,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 
 @RunWith(AndroidJUnit4::class)
 class PictureInPictureTest {
@@ -47,7 +48,8 @@ class PictureInPictureTest {
     fun audioCallOpensNoWindow() =
         inDemoCall { activity ->
             onMain { demoCall = demoCall?.copy(receivingVideo = false) }
-            assertTrue(device.wait(Until.gone(By.res("call.pictureInPicture")), TIMEOUT))
+            val gone = device.wait(Until.gone(By.res("call.pictureInPicture")), TIMEOUT)
+            assertTrue("${describe(activity)} video=${application.model.demoCall?.receivingVideo} ${screen()} ${activityTasks()}", gone)
             device.pressHome()
             assertFalse(waitFor(SETTLE) { activity.isInPictureInPictureMode })
             onMain { endDemoCall() }
@@ -92,6 +94,11 @@ class PictureInPictureTest {
             "window=${decor.width}x${decor.height}"
     }
 
+    private fun screen(): String {
+        val hierarchy = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        return Regex("resource-id=\"([^\"]+)\"").findAll(hierarchy).joinToString { it.groupValues[1] }
+    }
+
     private fun activityTasks(): String =
         device
             .executeShellCommand("dumpsys activity activities")
@@ -110,7 +117,11 @@ class PictureInPictureTest {
             val firstScreen = if (application.model.demoMode) "tab.doors" else "setup.title"
             assertNotNull(device.wait(Until.findObject(By.res(firstScreen)), TIMEOUT))
             answerDemoCall()
-            test(activity)
+            try {
+                test(activity)
+            } finally {
+                onMain { endDemoCall() }
+            }
         }
     }
 
