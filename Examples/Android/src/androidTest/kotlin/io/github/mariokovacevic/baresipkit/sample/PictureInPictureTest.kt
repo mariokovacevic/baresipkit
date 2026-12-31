@@ -61,7 +61,8 @@ class PictureInPictureTest {
         ActivityScenario.launch<MainActivity>(intent).use { scenario ->
             lateinit var activity: MainActivity
             scenario.onActivity { activity = it }
-            assertNotNull(device.wait(Until.findObject(By.res("setup.title")), TIMEOUT))
+            val firstScreen = if (application.model.demoMode) "tab.doors" else "setup.title"
+            assertNotNull(device.wait(Until.findObject(By.res(firstScreen)), TIMEOUT))
             onMain {
                 seedDemo()
                 demoRing()
