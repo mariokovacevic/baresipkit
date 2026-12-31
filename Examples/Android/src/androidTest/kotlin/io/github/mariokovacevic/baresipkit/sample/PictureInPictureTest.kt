@@ -2,6 +2,7 @@ package io.github.mariokovacevic.baresipkit.sample
 
 import android.content.Intent
 import android.os.SystemClock
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,8 +31,7 @@ class PictureInPictureTest {
         inDemoCall { activity ->
             device.pressHome()
             assertTrue(waitFor { activity.isInPictureInPictureMode })
-            onMain { endDemoCall() }
-            assertTrue(waitFor { !activity.isInPictureInPictureMode })
+            assertCallEndClosesTheWindow(activity)
         }
 
     @Test
@@ -39,8 +39,7 @@ class PictureInPictureTest {
         inDemoCall { activity ->
             device.findObject(By.res("call.pictureInPicture")).click()
             assertTrue(waitFor { activity.isInPictureInPictureMode })
-            onMain { endDemoCall() }
-            assertTrue(waitFor { !activity.isInPictureInPictureMode })
+            assertCallEndClosesTheWindow(activity)
         }
 
     @Test
@@ -52,6 +51,17 @@ class PictureInPictureTest {
             assertFalse(waitFor(SETTLE) { activity.isInPictureInPictureMode })
             onMain { endDemoCall() }
         }
+
+    private fun assertCallEndClosesTheWindow(activity: MainActivity) {
+        onMain { endDemoCall() }
+        val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        val tasks = device.executeShellCommand("dumpsys activity activities").lines().filter { "pinned" in it }
+        assertTrue("${activity.lifecycle.currentState} $tasks", closed)
+        assertTrue("$tasks", tasks.none { "visible=true" in it && application.packageName in it })
+        application.startActivity(Intent(application, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED && !activity.isInPictureInPictureMode })
+        assertNotNull(device.wait(Until.findObject(By.res("tab.doors")), TIMEOUT))
+    }
 
     private fun inDemoCall(test: (MainActivity) -> Unit) {
         val intent =

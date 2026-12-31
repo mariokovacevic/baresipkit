@@ -6,7 +6,7 @@
     import BaresipKit
 
     @MainActor
-    public final class BaresipPictureInPicture: NSObject, ObservableObject {
+    public final class BaresipPictureInPicture: ObservableObject {
         private static let logger = Logger(subsystem: "BaresipKitVideo", category: "pip")
         private static let defaultSize = CGSize(width: 640, height: 480)
 
@@ -30,16 +30,11 @@
         private var video: BaresipVideoView?
         private var possibleObservation: NSKeyValueObservation?
         private var startedInApp = false
+        private let events = PictureInPictureEvents()
 
         public init(startsAutomatically: Bool = true) {
             self.startsAutomatically = startsAutomatically
-            super.init()
-            NotificationCenter.default.addObserver(
-                self,
-                selector: #selector(applicationBecameActive),
-                name: UIApplication.didBecomeActiveNotification,
-                object: nil
-            )
+            events.owner = self
         }
 
         public func attach(to view: BaresipVideoView) {
@@ -104,7 +99,7 @@
             )
             let controller = AVPictureInPictureController(contentSource: source)
             controller.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically
-            controller.delegate = self
+            controller.delegate = events
             self.controller = controller
             possibleObservation = controller.observe(
                 \.isPictureInPicturePossible,
@@ -150,7 +145,16 @@
             isPossible = false
         }
 
-        private func began() {
+        fileprivate func willStart() {
+            startedInApp = UIApplication.shared.applicationState == .active
+        }
+
+        fileprivate func failedToStart(_ reason: String) {
+            startedInApp = false
+            Self.logger.error("picture in picture did not start: \(reason, privacy: .public)")
+        }
+
+        fileprivate func began() {
             shownView = view
             view?.isInPictureInPicture = true
             isActive = true
@@ -166,7 +170,7 @@
             shown?.detachAfterPictureInPicture = nil
         }
 
-        private func ended() {
+        fileprivate func ended() {
             let replaced = shownView !== view
             finish()
             guard let view else {
@@ -188,50 +192,62 @@
             content?.preferredContentSize = size
         }
 
-        @objc private func applicationBecameActive() {
+        fileprivate func applicationBecameActive() {
             if isActive, !startedInApp {
                 stop()
             }
         }
     }
 
-    extension BaresipPictureInPicture: AVPictureInPictureControllerDelegate {
-        public nonisolated func pictureInPictureControllerWillStartPictureInPicture(
-            _ pictureInPictureController: AVPictureInPictureController
-        ) {
-            MainActor.assumeIsolated {
-                startedInApp = UIApplication.shared.applicationState == .active
-            }
+    @MainActor
+    private final class PictureInPictureEvents: NSObject, AVPictureInPictureControllerDelegate {
+        weak var owner: BaresipPictureInPicture?
+
+        override init() {
+            super.init()
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(applicationBecameActive),
+                name: UIApplication.didBecomeActiveNotification,
+                object: nil
+            )
         }
 
-        public nonisolated func pictureInPictureControllerDidStartPictureInPicture(
-            _ pictureInPictureController: AVPictureInPictureController
-        ) {
-            MainActor.assumeIsolated { began() }
+        @objc private func applicationBecameActive() {
+            owner?.applicationBecameActive()
         }
 
-        public nonisolated func pictureInPictureControllerDidStopPictureInPicture(
+        nonisolated func pictureInPictureControllerWillStartPictureInPicture(
             _ pictureInPictureController: AVPictureInPictureController
         ) {
-            MainActor.assumeIsolated { ended() }
+            MainActor.assumeIsolated { owner?.willStart() }
         }
 
-        public nonisolated func pictureInPictureController(
+        nonisolated func pictureInPictureControllerDidStartPictureInPicture(
+            _ pictureInPictureController: AVPictureInPictureController
+        ) {
+            MainActor.assumeIsolated { owner?.began() }
+        }
+
+        nonisolated func pictureInPictureControllerDidStopPictureInPicture(
+            _ pictureInPictureController: AVPictureInPictureController
+        ) {
+            MainActor.assumeIsolated { owner?.ended() }
+        }
+
+        nonisolated func pictureInPictureController(
             _ pictureInPictureController: AVPictureInPictureController,
             failedToStartPictureInPictureWithError error: Error
         ) {
             let reason = "\(error)"
-            MainActor.assumeIsolated {
-                startedInApp = false
-                Self.logger.error("picture in picture did not start: \(reason, privacy: .public)")
-            }
+            MainActor.assumeIsolated { owner?.failedToStart(reason) }
         }
 
-        public nonisolated func pictureInPictureController(
+        nonisolated func pictureInPictureController(
             _ pictureInPictureController: AVPictureInPictureController,
             restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
         ) {
-            MainActor.assumeIsolated { onRestore?() }
+            MainActor.assumeIsolated { owner?.onRestore?() }
             completionHandler(true)
         }
     }
