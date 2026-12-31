@@ -13,8 +13,22 @@
       },
       {
         "kind": "Import",
+        "name": "AVKit",
+        "printedName": "AVKit",
+        "declKind": "Import",
+        "moduleName": "BaresipKitVideo"
+      },
+      {
+        "kind": "Import",
         "name": "BaresipKit",
         "printedName": "BaresipKit",
+        "declKind": "Import",
+        "moduleName": "BaresipKitVideo"
+      },
+      {
+        "kind": "Import",
+        "name": "Combine",
+        "printedName": "Combine",
         "declKind": "Import",
         "moduleName": "BaresipKitVideo"
       },
@@ -744,6 +758,674 @@
         ]
       },
       {
+        "kind": "TypeDecl",
+        "name": "BaresipPictureInPicture",
+        "printedName": "BaresipPictureInPicture",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "isSupported",
+            "printedName": "isSupported",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C11isSupportedSbvpZ",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C11isSupportedSbvpZ",
+            "moduleName": "BaresipKitVideo",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "Custom"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C11isSupportedSbvgZ",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C11isSupportedSbvgZ",
+                "moduleName": "BaresipKitVideo",
+                "static": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "isActive",
+            "printedName": "isActive",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C8isActiveSbvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C8isActiveSbvp",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "ProjectedValueProperty",
+              "SetterAccess",
+              "Custom",
+              "Custom"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C8isActiveSbvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C8isActiveSbvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "$isActive",
+            "printedName": "$isActive",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Publisher",
+                "printedName": "Combine.Published<Swift.Bool>.Publisher",
+                "usr": "s:7Combine9PublishedV9PublisherV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C9$isActive7Combine9PublishedV9PublisherVySb_Gvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C9$isActive7Combine9PublishedV9PublisherVySb_Gvp",
+            "moduleName": "BaresipKitVideo",
+            "implicit": true,
+            "declAttributes": [
+              "Final",
+              "SetterAccess",
+              "Custom"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Publisher",
+                    "printedName": "Combine.Published<Swift.Bool>.Publisher",
+                    "usr": "s:7Combine9PublishedV9PublisherV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C9$isActive7Combine9PublishedV9PublisherVySb_Gvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C9$isActive7Combine9PublishedV9PublisherVySb_Gvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "isPossible",
+            "printedName": "isPossible",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C10isPossibleSbvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C10isPossibleSbvp",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "ProjectedValueProperty",
+              "SetterAccess",
+              "Custom",
+              "Custom"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C10isPossibleSbvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C10isPossibleSbvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "$isPossible",
+            "printedName": "$isPossible",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Publisher",
+                "printedName": "Combine.Published<Swift.Bool>.Publisher",
+                "usr": "s:7Combine9PublishedV9PublisherV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C11$isPossible7Combine9PublishedV9PublisherVySb_Gvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C11$isPossible7Combine9PublishedV9PublisherVySb_Gvp",
+            "moduleName": "BaresipKitVideo",
+            "implicit": true,
+            "declAttributes": [
+              "Final",
+              "SetterAccess",
+              "Custom"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Publisher",
+                    "printedName": "Combine.Published<Swift.Bool>.Publisher",
+                    "usr": "s:7Combine9PublishedV9PublisherV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C11$isPossible7Combine9PublishedV9PublisherVySb_Gvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C11$isPossible7Combine9PublishedV9PublisherVySb_Gvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "startsAutomatically",
+            "printedName": "startsAutomatically",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvp",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "Custom"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvs",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C19startsAutomaticallySbvs",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "set"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "onRestore",
+            "printedName": "onRestore",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "(() -> Swift.Void)?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "() -> Swift.Void",
+                    "children": [
+                      {
+                        "kind": "TypeNameAlias",
+                        "name": "Void",
+                        "printedName": "Swift.Void",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Void",
+                            "printedName": "()"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ]
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvp",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvp",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "HasInitialValue",
+              "Final",
+              "HasStorage",
+              "Custom"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "(() -> Swift.Void)?",
+                    "children": [
+                      {
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "() -> Swift.Void",
+                        "children": [
+                          {
+                            "kind": "TypeNameAlias",
+                            "name": "Void",
+                            "printedName": "Swift.Void",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Void",
+                                "printedName": "()"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Void",
+                            "printedName": "()"
+                          }
+                        ]
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvg",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvg",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "(() -> Swift.Void)?",
+                    "children": [
+                      {
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "() -> Swift.Void",
+                        "children": [
+                          {
+                            "kind": "TypeNameAlias",
+                            "name": "Void",
+                            "printedName": "Swift.Void",
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Void",
+                                "printedName": "()"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Void",
+                            "printedName": "()"
+                          }
+                        ]
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvs",
+                "mangledName": "$s15BaresipKitVideo0a9PictureInD0C9onRestoreyyYbScMYccSgvs",
+                "moduleName": "BaresipKitVideo",
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "Transparent"
+                ],
+                "accessorKind": "set"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(startsAutomatically:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "BaresipPictureInPicture",
+                "printedName": "BaresipKitVideo.BaresipPictureInPicture",
+                "usr": "s:15BaresipKitVideo0a9PictureInD0C"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C19startsAutomaticallyACSb_tcfc",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C19startsAutomaticallyACSb_tcfc",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Custom"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Function",
+            "name": "attach",
+            "printedName": "attach(to:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "BaresipVideoView",
+                "printedName": "BaresipKitVideo.BaresipVideoView",
+                "usr": "c:@M@BaresipKitVideo@objc(cs)BaresipVideoView"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C6attach2toyAA0aC4ViewC_tF",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C6attach2toyAA0aC4ViewC_tF",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "Custom"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "detach",
+            "printedName": "detach()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C6detachyyF",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C6detachyyF",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "Custom"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "start",
+            "printedName": "start()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C5startyyF",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C5startyyF",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "Custom"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "stop",
+            "printedName": "stop()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C4stopyyF",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C4stopyyF",
+            "moduleName": "BaresipKitVideo",
+            "declAttributes": [
+              "Final",
+              "Custom"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "TypeAlias",
+            "name": "ObjectWillChangePublisher",
+            "printedName": "ObjectWillChangePublisher",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "ObservableObjectPublisher",
+                "printedName": "Combine.ObservableObjectPublisher",
+                "usr": "s:7Combine25ObservableObjectPublisherC"
+              }
+            ],
+            "declKind": "TypeAlias",
+            "usr": "s:15BaresipKitVideo0a9PictureInD0C25ObjectWillChangePublishera",
+            "mangledName": "$s15BaresipKitVideo0a9PictureInD0C25ObjectWillChangePublishera",
+            "moduleName": "BaresipKitVideo",
+            "implicit": true
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:15BaresipKitVideo0a9PictureInD0C",
+        "mangledName": "$s15BaresipKitVideo0a9PictureInD0C",
+        "moduleName": "BaresipKitVideo",
+        "declAttributes": [
+          "Final",
+          "Custom"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "ObservableObject",
+            "printedName": "ObservableObject",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "ObjectWillChangePublisher",
+                "printedName": "ObjectWillChangePublisher",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ObservableObjectPublisher",
+                    "printedName": "Combine.ObservableObjectPublisher",
+                    "usr": "s:7Combine25ObservableObjectPublisherC"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:7Combine16ObservableObjectP",
+            "mangledName": "$s7Combine16ObservableObjectP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
         "kind": "TypeAlias",
         "name": "BaresipVideoFrame",
         "printedName": "BaresipVideoFrame",
@@ -1216,6 +1898,31 @@
             "moduleName": "BaresipKitVideo",
             "overriding": true,
             "objc_name": "layoutSubviews",
+            "declAttributes": [
+              "Final",
+              "ObjC",
+              "Override",
+              "Custom"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "didMoveToWindow",
+            "printedName": "didMoveToWindow()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@BaresipKitVideo@objc(cs)BaresipVideoView(im)didMoveToWindow",
+            "mangledName": "$s15BaresipKitVideo0aC4ViewC15didMoveToWindowyyF",
+            "moduleName": "BaresipKitVideo",
+            "overriding": true,
+            "objc_name": "didMoveToWindow",
             "declAttributes": [
               "Final",
               "ObjC",
@@ -1730,7 +2437,7 @@
       "-module",
       "BaresipKitVideo",
       "-o",
-      "\/Users\/runner\/work\/baresipkit\/baresipkit\/Build\/out\/swift-api\/dumps\/BaresipKitVideo.json",
+      "\/Users\/runner\/work\/baresipkit\/baresipkit\/Core\/Build\/out\/swift-api\/dumps\/BaresipKitVideo.json",
       "-avoid-location",
       "-sdk",
       "\/Applications\/Xcode_26.6.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator26.5.sdk",
@@ -1741,9 +2448,9 @@
       "-F",
       "\/Users\/runner\/Library\/Developer\/Xcode\/DerivedData\/baresipkit-bdinuduorhoijihgwjacbtolugfk\/Build\/Products\/Debug-iphonesimulator",
       "-Xcc",
-      "-I\/Users\/runner\/work\/baresipkit\/baresipkit\/Sources\/BaresipKitBridge\/include",
+      "-I\/Users\/runner\/work\/baresipkit\/baresipkit\/Apple\/Sources\/BaresipKitBridge\/include",
       "-Xcc",
-      "-I\/Users\/runner\/work\/baresipkit\/baresipkit\/Build\/out\/BaresipKitCore.xcframework\/ios-arm64-simulator\/Headers",
+      "-I\/Users\/runner\/work\/baresipkit\/baresipkit\/Core\/Build\/out\/BaresipKitCore.xcframework\/ios-arm64-simulator\/Headers",
       "-sdk-version",
       "23F81a"
     ]

@@ -56,7 +56,7 @@ class PictureInPictureTest {
     private fun assertCallEndClosesTheWindow(activity: MainActivity) {
         onMain { endDemoCall() }
         val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
-        assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", closed)
+        assertTrue("${describe(activity)} ${activityTasks()}", closed)
         application.startActivity(Intent(application, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val restored = waitFor { activity.lifecycle.currentState == Lifecycle.State.RESUMED }
         assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", restored)
@@ -73,7 +73,7 @@ class PictureInPictureTest {
         assertEquals(Lifecycle.State.STARTED, activity.lifecycle.currentState)
         onMain { endDemoCall() }
         val closed = waitFor { !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
-        assertTrue("${activity.lifecycle.currentState} ${activityTasks()}", closed)
+        assertTrue("${describe(activity)} ${activityTasks()}", closed)
     }
 
     private fun answerDemoCall() {
@@ -84,6 +84,12 @@ class PictureInPictureTest {
         assertNotNull(device.wait(Until.findObject(By.res("incoming.answer")), TIMEOUT))
         device.findObject(By.res("incoming.answer")).click()
         assertNotNull(device.wait(Until.findObject(By.res("call.pictureInPicture")), TIMEOUT))
+    }
+
+    private fun describe(activity: MainActivity): String {
+        val decor = activity.window.decorView
+        return "${activity.lifecycle.currentState} pip=${activity.isInPictureInPictureMode} focus=${activity.hasWindowFocus()} " +
+            "window=${decor.width}x${decor.height}"
     }
 
     private fun activityTasks(): String =

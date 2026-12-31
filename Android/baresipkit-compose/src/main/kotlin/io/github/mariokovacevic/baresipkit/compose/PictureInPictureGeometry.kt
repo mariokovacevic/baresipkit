@@ -27,6 +27,13 @@ internal object PictureInPictureGeometry {
             else -> Ratio(width, height)
         }
 
+    fun fills(
+        width: Int,
+        height: Int,
+        screenWidth: Int,
+        screenHeight: Int,
+    ): Boolean = 2L * width * height > screenWidth.toLong() * screenHeight
+
     fun fitted(
         bounds: Bounds,
         width: Int,

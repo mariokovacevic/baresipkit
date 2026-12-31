@@ -3,7 +3,9 @@ package io.github.mariokovacevic.baresipkit.compose
 import io.github.mariokovacevic.baresipkit.compose.PictureInPictureGeometry.Bounds
 import io.github.mariokovacevic.baresipkit.compose.PictureInPictureGeometry.Ratio
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PictureInPictureGeometryTest {
@@ -24,6 +26,15 @@ class PictureInPictureGeometryTest {
     fun videoWithoutSizeHasNoRatio() {
         assertNull(PictureInPictureGeometry.ratio(0, 720))
         assertNull(PictureInPictureGeometry.ratio(1280, 0))
+    }
+
+    @Test
+    fun onlyAFullScreenWindowFillsTheScreen() {
+        assertTrue(PictureInPictureGeometry.fills(1080, 2400, 1080, 2400))
+        assertTrue(PictureInPictureGeometry.fills(2400, 1080, 1080, 2400))
+        assertTrue(PictureInPictureGeometry.fills(1080, 2316, 1440, 3088))
+        assertFalse(PictureInPictureGeometry.fills(1080, 608, 1080, 2400))
+        assertFalse(PictureInPictureGeometry.fills(1080, 1080, 1080, 2400))
     }
 
     @Test

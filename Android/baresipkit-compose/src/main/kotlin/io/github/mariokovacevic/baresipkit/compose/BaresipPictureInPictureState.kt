@@ -264,9 +264,12 @@ public fun rememberBaresipPictureInPicture(
 
 private fun ComponentActivity?.isInWindow(): Boolean = this != null && isInPictureInPictureMode && !hasWindowFocus() && !fillsTheScreen()
 
-private fun ComponentActivity.fillsTheScreen(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-        windowManager.currentWindowMetrics.bounds == windowManager.maximumWindowMetrics.bounds
+private fun ComponentActivity.fillsTheScreen(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+    val window = windowManager.currentWindowMetrics.bounds
+    val screen = display?.mode ?: return false
+    return PictureInPictureGeometry.fills(window.width(), window.height(), screen.physicalWidth, screen.physicalHeight)
+}
 
 private tailrec fun Context.componentActivity(): ComponentActivity? =
     when (this) {
