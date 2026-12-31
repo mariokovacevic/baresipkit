@@ -26,6 +26,7 @@ deployment needs it.
 | `answerEarlyMedia` | off | on | Seeing and hearing the door while it rings |
 | `pictureUpdateOverSIPInfo` | off | on | A peer that sends a new picture only when it is asked with SIP INFO, not with RTCP |
 | `dtmfMode` | `.auto` | `.sipInfo` | A door opener that reads digits from SIP INFO |
+| `BaresipPictureInPicture`; `rememberBaresipPictureInPicture` in Kotlin | not used | on | Seeing the other side's video in a small window while the user is in another app |
 
 ## Local profiles
 
