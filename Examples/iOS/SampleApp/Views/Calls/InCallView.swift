@@ -81,6 +81,7 @@ struct InCallView: View {
                 model.pictureInPicture.attach(to: view)
                 model.pictureInPictureCall = call.id
             }
+            .id(call.id)
             .accessibilityLabel("Remote video")
         } else if door != nil {
             VStack(spacing: 12) {
