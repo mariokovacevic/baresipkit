@@ -1,8 +1,8 @@
 diff --git a/src/sipreg/reg.c b/src/sipreg/reg.c
-index c6f0612..2ebceca 100644
+index f791dbb..02d8d12 100644
 --- a/src/sipreg/reg.c
 +++ b/src/sipreg/reg.c
-@@ -333,6 +333,9 @@ static int request(struct sipreg *reg, bool reset_ls)
+@@ -430,6 +430,9 @@ static int request(struct sipreg *reg, bool reset_ls)
  		sip_loopstate_reset(&reg->ls);
  	}
  
@@ -13,10 +13,10 @@ index c6f0612..2ebceca 100644
  			     0, reg->auth, send_handler, response_handler, reg,
  			     "%s"
 diff --git a/test/sipreg.c b/test/sipreg.c
-index cbac2ce..0bac938 100644
+index c3a830a..0f01997 100644
 --- a/test/sipreg.c
 +++ b/test/sipreg.c
-@@ -214,6 +214,93 @@ static int reg_test(enum sip_transp tp, uint16_t srcport)
+@@ -344,6 +344,93 @@ int test_sipreg_contact_rewrite_auth(void)
  }
  
  
@@ -111,18 +111,18 @@ index cbac2ce..0bac938 100644
  {
  	return reg_test(SIP_TRANSP_UDP, 0);
 diff --git a/test/test.c b/test/test.c
-index e61c68e..389094f 100644
+index d1d084b..44c3564 100644
 --- a/test/test.c
 +++ b/test/test.c
-@@ -212,6 +212,7 @@ static const struct test tests[] = {
- #endif
- 	TEST(test_fmt_trim),
+@@ -219,6 +219,7 @@ static const struct test tests[] = {
  	TEST(test_sipevent),
+ 	TEST(test_sipreg_contact_rewrite),
+ 	TEST(test_sipreg_contact_rewrite_auth),
 +	TEST(test_sipreg_overlap),
  	TEST(test_sipreg_tcp),
  #ifdef USE_TLS
  	TEST(test_sipreg_tls),
-@@ -303,6 +304,7 @@ static const struct test tests_integration[] = {
+@@ -311,6 +312,7 @@ static const struct test tests_integration[] = {
  	TEST(test_rtp_listen),
  	TEST(test_sip_drequestf_network),
  	TEST(test_sipevent_network),
@@ -131,14 +131,14 @@ index e61c68e..389094f 100644
  #ifdef USE_TLS
  	TEST(test_sipreg_tls),
 diff --git a/test/test.h b/test/test.h
-index 29e35a6..8badcd8 100644
+index 66ef1a3..22f143f 100644
 --- a/test/test.h
 +++ b/test/test.h
-@@ -324,6 +324,7 @@ int test_sip_transp_add_client_cert(void);
+@@ -330,6 +330,7 @@ int test_sip_transp_add_client_cert(void);
  int test_sip_transp_wss_verify_host(void);
  #endif
  int test_sipevent(void);
 +int test_sipreg_overlap(void);
  int test_sipreg_udp(void);
- int test_sipreg_tcp(void);
- #ifdef USE_TLS
+ int test_sipreg_contact_rewrite(void);
+ int test_sipreg_contact_rewrite_auth(void);

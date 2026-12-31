@@ -339,6 +339,61 @@ jobs:
             Core/Build/out/checksum.txt
             Core/Build/out/sizes.txt
 
+  swift-distribution:
+    name: Swift distribution package for iOS
+    needs: macos
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check that the assembler rejects Android and Core files, links and test targets
+        run: Scripts/test-assemble-distribution.sh
+      - name: Take the XCFramework that the macOS job built
+        run: |
+          mkdir -p "$RUNNER_TEMP/core"
+          gh run download "$GITHUB_RUN_ID" --name BaresipKitCore.xcframework --dir "$RUNNER_TEMP/core"
+          unzip -q "$RUNNER_TEMP/core/BaresipKitCore.xcframework.zip" -d "$RUNNER_TEMP/core"
+          test -d "$RUNNER_TEMP/core/BaresipKitCore.xcframework"
+      - name: Assemble the distribution package and check that it holds no Android or Core files
+        run: |
+          Scripts/assemble-distribution.sh --out "$RUNNER_TEMP/baresipkit-swift" --version "$(cat VERSION)" \
+            --local-core "$RUNNER_TEMP/core/BaresipKitCore.xcframework"
+          Scripts/assemble-distribution.sh --verify "$RUNNER_TEMP/baresipkit-swift" --expect-local-core
+      - name: Build the distribution package for the simulator and a device, warnings as errors
+        working-directory: ${{ runner.temp }}/baresipkit-swift
+        run: |
+          for destination in 'generic/platform=iOS Simulator' 'generic/platform=iOS'; do
+            xcodebuild build -scheme BaresipKit-Package -destination "$destination" \
+              SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES 2>&1 \
+              | tee package.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+            grep -q "BUILD SUCCEEDED" package.log
+          done
+      - name: Build a clean package that depends on the distribution package by its repository name
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer/Sources/Consumer"
+          cd "$RUNNER_TEMP/consumer"
+          {
+            echo '// swift-tools-version: 6.0'
+            echo 'import PackageDescription'
+            echo 'let products = ["BaresipKit", "BaresipKitAudio", "BaresipKitVideo", "BaresipKitCallKit", "BaresipKitLiveCommunication", "BaresipKitPushKit", "BaresipKitSwiftUI"]'
+            echo 'let package = Package('
+            echo '    name: "Consumer",'
+            echo '    platforms: [.iOS(.v16)],'
+            echo '    products: [.library(name: "Consumer", targets: ["Consumer"])],'
+            echo '    dependencies: [.package(path: "../baresipkit-swift")],'
+            echo '    targets: [.target(name: "Consumer", dependencies: products.map { .product(name: $0, package: "baresipkit-swift") })],'
+            echo '    swiftLanguageModes: [.v6]'
+            echo ')'
+          } > Package.swift
+          printf 'import BaresipKit\nimport BaresipKitAudio\nimport BaresipKitVideo\nimport BaresipKitCallKit\nimport BaresipKitLiveCommunication\nimport BaresipKitPushKit\nimport BaresipKitSwiftUI\n\npublic let consumerBuilt = true\n' > Sources/Consumer/Consumer.swift
+          xcodebuild build -scheme Consumer -destination 'generic/platform=iOS Simulator' 2>&1 \
+            | tee consumer.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" consumer.log
+
   macos-core:
     name: macOS host build and core tests
     runs-on: macos-latest

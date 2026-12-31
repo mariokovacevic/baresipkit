@@ -1,5 +1,5 @@
 diff --git a/modules/ice/ice.c b/modules/ice/ice.c
-index 295c16f..baf0741 100644
+index b4f482f..3e91985 100644
 --- a/modules/ice/ice.c
 +++ b/modules/ice/ice.c
 @@ -262,6 +262,8 @@ static int start_gathering(struct mnat_media *m,
@@ -20,7 +20,7 @@ index 295c16f..baf0741 100644
  	}
  	else {
  		refresh_laddr(m,
-@@ -730,13 +734,28 @@ static void conncheck_handler(int err, bool update, void *arg)
+@@ -769,12 +773,27 @@ static void conncheck_handler(int err, bool update, void *arg)
  
  	if (err) {
  		warning("ice: connectivity check failed: %m\n", err);
@@ -28,8 +28,7 @@ index 295c16f..baf0741 100644
 +			     m->sdpm, err);
  	}
  	else {
- 		const struct ice_cand *cand1, *cand2;
-+		const struct ice_cand *lcand;
++		const struct ice_cand *lcand, *cand1;
  		bool changed;
  
  		m->complete = true;
@@ -49,7 +48,7 @@ index 295c16f..baf0741 100644
  		changed = refresh_laddr(m,
  					icem_selected_laddr(m->icem, 1),
  					icem_selected_laddr(m->icem, 2));
-@@ -809,6 +828,9 @@ static int ice_start(struct mnat_sess *sess)
+@@ -845,6 +864,9 @@ static int ice_start(struct mnat_sess *sess)
  				err = icem_conncheck_start(m->icem);
  				if (err)
  					return err;

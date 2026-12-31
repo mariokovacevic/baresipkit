@@ -9,14 +9,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.net.DatagramSocket
 import java.util.concurrent.CopyOnWriteArrayList
 
 class CallTest {
     @Before
     fun requireHostCore() = HostCore.require()
 
-    private fun freePort(): Int = DatagramSocket(0).use { it.localPort }
+    private fun freePort(): Int = HostCore.freePort()
 
     private val host: String =
         java.net.NetworkInterface

@@ -36,6 +36,7 @@ class SampleApplication : Application() {
                 logsSipMessagesByDefault = BuildConfig.DEBUG,
             )
         model = CallModel(this, store, log, AndroidCallSystem(this), BuildConfig.DEBUG)
+        model.profile.start(this, model)
         log.write(
             "launched $packageName ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) on Android ${Build.VERSION.RELEASE}, " +
                 "BaresipKit core ${runCatching { BaresipEngine.coreVersion }.getOrDefault("unknown")}",

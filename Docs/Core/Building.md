@@ -34,9 +34,16 @@ The script builds the core for one platform at a time; `PLATFORM` selects which:
 
 The script clones each pinned source (`Core/Build/versions.env`), verifies the commit, applies
 `Core/Patches/*.patch`, and builds OpenSSL, Opus, libvpx (full), libre, baresip and the facade per
-slice. For `ios` it merges the archives with `libtool -static` and runs
-`xcodebuild -create-xcframework`; the archive contains libre, baresip (static modules), OpenSSL,
+slice. For `ios` it links the facade and what it needs from the other archives into one
+relocatable object (`ld -r`), archives that object as `libBaresipKitCore.a` and runs
+`xcodebuild -create-xcframework`; the object contains libre, baresip (static modules), OpenSSL,
 Opus, the BaresipKitCore facade and, on Apple platforms, the VideoToolbox and camera modules.
+Its only external symbols are the functions `baresip_kit.h` declares with `BSK_EXPORT`
+(`Core/Build/out/exported_symbols.txt`, generated from the header); libre, baresip, OpenSSL and
+Opus are local to it, so an app that links its own OpenSSL or libre keeps using those, and the
+script stops if any other symbol is external. The `ios` build compiles with `-fno-common`,
+because `ld -r` leaves common symbols external. For `host` on macOS it merges the archives with
+`libtool -static`, so the core tests still reach the internals.
 `OUT_DIR` and `DEPS_DIR` may be relative to the current directory; the script makes them absolute. `OUT_DIR` must not contain symlinks (CMake path resolution). A checkout in `Core/Build/.deps`
 that is not at the pinned commit is deleted and cloned again, and the libre and baresip checkouts
 are reset and cleaned (`git clean -fdx`) before the patches are applied, so do not keep work in

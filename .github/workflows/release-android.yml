@@ -69,8 +69,10 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-      - name: Build the core for Android
-        run: PLATFORM=android MODULE_SET=full JOBS=4 Core/Build/build-core.sh
+      - name: Build the core for the host and for Android
+        run: |
+          PLATFORM=host MODULE_SET=full JOBS=4 Core/Build/build-core.sh
+          PLATFORM=android MODULE_SET=full JOBS=4 Core/Build/build-core.sh
       - name: Build, check the ABI and test the libraries
         working-directory: Android
         run: Scripts/gradlew-retry.sh --no-daemon -PVERSION_NAME="$VERSION" assembleRelease checkKotlinAbi testDebugUnitTest

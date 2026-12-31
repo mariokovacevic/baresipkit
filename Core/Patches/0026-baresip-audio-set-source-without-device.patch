@@ -15,13 +15,13 @@ initial names the way audio_alloc() does.
  1 file changed, 5 insertions(+), 4 deletions(-)
 
 diff --git a/src/audio.c b/src/audio.c
-index a10a61e..5393b87 100644
+index 15e5327..cfc33f8 100644
 --- a/src/audio.c
 +++ b/src/audio.c
-@@ -1774,8 +1774,9 @@ int audio_set_source(struct audio *au, const char *mod, const char *device)
- 	tx->ausrc = mem_deref(tx->ausrc);
- 
+@@ -1872,8 +1872,9 @@ int audio_set_source(struct audio *au, const char *mod, const char *device)
  	if (str_isset(mod)) {
+ 		struct ausrc_prm prm = tx->ausrc_prm;
+ 
 -		err  = str_dup(&tx->module, mod);
 -		err |= str_dup(&tx->device, device);
 +		err = str_dup(&tx->module, mod);
@@ -30,7 +30,7 @@ index a10a61e..5393b87 100644
  		if (err)
  			return err;
  
-@@ -1791,8 +1792,8 @@ int audio_set_source(struct audio *au, const char *mod, const char *device)
+@@ -1907,8 +1908,8 @@ int audio_set_source(struct audio *au, const char *mod, const char *device)
  		tx->as = ausrc_find(baresip_ausrcl(), mod);
  	}
  	else {

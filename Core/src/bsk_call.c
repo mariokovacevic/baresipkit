@@ -457,6 +457,28 @@ static bool replaces_text(const char *text)
 }
 
 
+static const struct bsk_call_ctx *find_replaced_call(const bsk_engine *e,
+						     const struct pl *replaces)
+{
+	struct pl id = *replaces;
+	const char *end = pl_strchr(replaces, ';');
+	struct le *le;
+
+	if (end)
+		id.l = (size_t)(end - replaces->p);
+
+	for (le = e->calls.head; le; le = le->next) {
+		const struct bsk_call_ctx *c = le->data;
+
+		if (bsk_call_established(c) &&
+		    0 == pl_strcmp(&id, call_id(c->call)))
+			return c;
+	}
+
+	return NULL;
+}
+
+
 void bsk_call_handle_invite(bsk_engine *e, struct bevent *event)
 {
 	const struct sip_msg *msg = bevent_get_msg(event);
@@ -475,6 +497,16 @@ void bsk_call_handle_invite(bsk_engine *e, struct bevent *event)
 	e->replace_confirmed = false;
 	e->replaced_id = BSK_ID_NONE;
 	e->replace_pending = hdr && pl_isset(&hdr->val);
+	if (e->replace_pending) {
+		const struct bsk_call_ctx *old =
+			find_replaced_call(e, &hdr->val);
+
+		if (old) {
+			e->replace_confirmed = true;
+			e->replace_video = old->video;
+			e->replaced_id = old->id;
+		}
+	}
 
 	(void)ua_accept(ua, msg);
 
@@ -545,6 +577,11 @@ void bsk_call_handle_event(bsk_engine *e, enum bevent_ev ev,
 
 	if (!c)
 		return;
+
+	/* An outgoing call can get its video object after the context was
+	 * made, so the display is bound to the call again before the
+	 * display can be allocated (on the answer's SDP). */
+	bsk_video_bind_call(c);
 
 	switch (ev) {
 	case BEVENT_CALL_OUTGOING:
@@ -689,11 +726,7 @@ void bsk_call_handle_event(bsk_engine *e, enum bevent_ev ev,
 	}
 
 	case BEVENT_CALL_CLOSED:
-		if (e->replace_pending && replaces_text(text) &&
-		    bsk_call_established(c)) {
-			e->replace_confirmed = true;
-			e->replace_video = c->video;
-			e->replaced_id = c->id;
+		if (replaces_text(text) && bsk_call_established(c)) {
 			c->local_hangup = true;
 			c->end_reason = BSK_END_REPLACED;
 		}
@@ -858,6 +891,7 @@ static int make_op(bsk_engine *e, void *arg)
 			return ENOMEM;
 		bsk_call_emit_state(e, c, BSK_CALL_OUTGOING_INIT, NULL);
 	}
+	bsk_video_bind_call(c);
 	c->video = ma->video;
 	ma->id = c->id;
 

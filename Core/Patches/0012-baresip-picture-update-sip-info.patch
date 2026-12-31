@@ -22,7 +22,7 @@ video_set_picup_handler() so the call learns about those requests.
  5 files changed, 121 insertions(+)
 
 diff --git a/include/baresip.h b/include/baresip.h
-index 9d1e222..71f0415 100644
+index 59d811f..f79f2a6 100644
 --- a/include/baresip.h
 +++ b/include/baresip.h
 @@ -245,6 +245,7 @@ void call_set_video_ldir(struct call *call, enum sdp_dir dir);
@@ -33,7 +33,7 @@ index 9d1e222..71f0415 100644
  bool call_has_audio(const struct call *call);
  bool call_has_video(const struct call *call);
  bool call_early_video_available(const struct call *call);
-@@ -1523,6 +1524,9 @@ const struct vidcodec *video_codec(const struct video *vid, bool tx);
+@@ -1524,6 +1525,9 @@ const struct vidcodec *video_codec(const struct video *vid, bool tx);
  void video_sdp_attr_decode(struct video *v);
  void video_req_keyframe(struct video *vid);
  int  video_set_bitrate(struct video *v, uint32_t bitrate);
@@ -44,7 +44,7 @@ index 9d1e222..71f0415 100644
  
  double video_calc_seconds(uint64_t rtp_ts);
 diff --git a/src/account.c b/src/account.c
-index 36708c5..8e815f6 100644
+index 53502b7..bc93bd4 100644
 --- a/src/account.c
 +++ b/src/account.c
 @@ -149,6 +149,7 @@ static int media_decode(struct account *acc, const struct pl *prm)
@@ -56,18 +56,18 @@ index 36708c5..8e815f6 100644
  	return err;
  }
 diff --git a/src/call.c b/src/call.c
-index 1dee537..628eade 100644
+index 609a6f3..b91dde3 100644
 --- a/src/call.c
 +++ b/src/call.c
-@@ -92,6 +92,7 @@ struct call {
- 
- static int send_invite(struct call *call);
+@@ -95,6 +95,7 @@ static int send_invite(struct call *call);
  static int send_dtmf_info(struct call *call, char key);
+ static struct call *call_find_replaces(const struct list *calls,
+ 				       const struct pl *hdr);
 +static void picup_info_handler(void *arg);
  
  
  static const char *state_name(enum call_state st)
-@@ -776,6 +777,10 @@ int call_streams_alloc(struct call *call)
+@@ -783,6 +784,10 @@ int call_streams_alloc(struct call *call)
  				  video_error_handler, call);
  		if (err)
  			return err;
@@ -78,7 +78,7 @@ index 1dee537..628eade 100644
  	}
  
  	FOREACH_STREAM {
-@@ -2172,6 +2177,25 @@ static void sipsess_info_handler(struct sip *sip, const struct sip_msg *msg,
+@@ -2193,6 +2198,25 @@ static void sipsess_info_handler(struct sip *sip, const struct sip_msg *msg,
  			}
  		}
  	}
@@ -104,7 +104,7 @@ index 1dee537..628eade 100644
  	else if (call_emit_sip_info(call, msg) || !mbuf_get_left(msg->mb)) {
  		(void)sip_reply(sip, msg, 200, "OK");
  	}
-@@ -3630,3 +3654,70 @@ bool call_sdp_change_allowed(const struct call *call)
+@@ -3653,3 +3677,70 @@ bool call_sdp_change_allowed(const struct call *call)
  		|| (sdp_state == SDP_NEG_NONE
  		|| sdp_state == SDP_NEG_REMOTE_OFFER);
  }
@@ -176,7 +176,7 @@ index 1dee537..628eade 100644
 +		warning("call: picture update INFO failed (%m)\n", err);
 +}
 diff --git a/src/core.h b/src/core.h
-index 41c70b2..4d89873 100644
+index 2177014..46d1c3a 100644
 --- a/src/core.h
 +++ b/src/core.h
 @@ -92,6 +92,7 @@ struct account {
@@ -233,7 +233,6 @@ index 77f6dcf..0371c3b 100644
 +	v->picuph    = picuph;
 +	v->picup_arg = arg;
 +}
-
 -- 
-2.51.0
+2.43.0
 

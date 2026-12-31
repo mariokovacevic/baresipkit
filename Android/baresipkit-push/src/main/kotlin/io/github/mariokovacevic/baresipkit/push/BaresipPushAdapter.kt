@@ -84,6 +84,13 @@ public class BaresipPushAdapter(
     /** Changes the `app-id` sent to the server and updates the account's registration. */
     public fun updateAppId(appId: String): Unit = updateTokens { it.copy(appId = appId) }
 
+    /**
+     * Changes the push platform sent as `pn-type` (`firebase` by default) and updates the account's
+     * registration, for servers that expect another value, such as `google` for servers that
+     * served Linphone clients.
+     */
+    public fun updatePlatform(platform: String): Unit = updateTokens { it.copy(platform = platform) }
+
     /** Replaces the `Contact` parameters sent together with the push ones. */
     public fun updateAdditionalContactParameters(parameters: List<BaresipContactParameter>) {
         val changed =

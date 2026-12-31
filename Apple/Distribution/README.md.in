@@ -1,0 +1,42 @@
+# BaresipKit for Swift
+
+BaresipKit is a SIP kit for voice and video calls in mobile apps. It wraps the baresip user
+agent and the libre SIP stack behind a small C ABI. This is its Swift package for iOS and macOS,
+with adapters for CallKit, LiveCommunicationKit, PushKit, the audio session and SwiftUI.
+
+This repository holds only the Swift package of release @VERSION@. It contains no history of the
+SDK and no Android code. The SDK is developed in
+[mariokovacevic/baresipkit](https://github.com/mariokovacevic/baresipkit); open issues and pull
+requests there, not here.
+
+## Installation
+
+In Xcode: File > Add Package Dependencies, enter
+
+```
+https://github.com/mariokovacevic/baresipkit-swift
+```
+
+or in `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/mariokovacevic/baresipkit-swift", from: "@VERSION@"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [
+        .product(name: "BaresipKit", package: "baresipkit-swift"),
+    ]),
+]
+```
+
+The C core is a prebuilt XCFramework that SwiftPM downloads from the GitHub release
+`v@VERSION@` of the SDK repository and verifies against the checksum in `Package.swift`.
+
+Products: `BaresipKit`, `BaresipKitAudio`, `BaresipKitVideo`, `BaresipKitCallKit`,
+`BaresipKitLiveCommunication`, `BaresipKitPushKit` and `BaresipKitSwiftUI`. Requirements: iOS 16
+or later, or macOS 13 or later on Apple silicon; Xcode 16 or later, Swift 6.
+
+The setup guide, the API stability policy and the sample app are in the
+[SDK repository](https://github.com/mariokovacevic/baresipkit). The licenses of BaresipKit and of
+the components in the XCFramework are in `LICENSE`, `LICENSES/` and `THIRD_PARTY_NOTICES.md`.

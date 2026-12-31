@@ -11,11 +11,12 @@ arrive later, such as a successful registration or an answered call, come throug
 
 ### Add the package
 
-There is no release yet. Clone `https://github.com/mariokovacevic/baresipkit.git`, build the C
-core with `Core/Build/build-core.sh`, add the checkout as a local package and link the
-`BaresipKit` product. Add `NSMicrophoneUsageDescription` to the app's Info.plist, and
-`NSCameraUsageDescription` for video. The package includes a privacy manifest for the SDK; the
-app declares its own data use and API use in its own manifest.
+Add the package `https://github.com/mariokovacevic/baresipkit-swift` with Swift Package Manager
+and link the `BaresipKit` product. The package is available from the first release. The package downloads the prebuilt C core for the version you
+choose. To build the core yourself, see the SDK repository,
+`https://github.com/mariokovacevic/baresipkit`. Add `NSMicrophoneUsageDescription` to the app's
+Info.plist, and `NSCameraUsageDescription` for video. The package includes a privacy manifest for
+the SDK; the app declares its own data use and API use in its own manifest.
 
 ### Create the engine
 
