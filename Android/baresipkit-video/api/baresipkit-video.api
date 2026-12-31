@@ -21,10 +21,13 @@ public final class io/github/mariokovacevic/baresipkit/video/BaresipVideoView : 
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun flush ()V
+	public final fun getOnVideoSize ()Lkotlin/jvm/functions/Function1;
 	public final fun getRenderer ()Lio/github/mariokovacevic/baresipkit/BaresipVideoRenderer;
 	public final fun getScaleMode ()Lio/github/mariokovacevic/baresipkit/video/BaresipVideoView$ScaleMode;
+	public final fun getVideoSize ()Landroid/util/Size;
 	public final fun isMirrored ()Z
 	public final fun setMirrored (Z)V
+	public final fun setOnVideoSize (Lkotlin/jvm/functions/Function1;)V
 	public final fun setScaleMode (Lio/github/mariokovacevic/baresipkit/video/BaresipVideoView$ScaleMode;)V
 	public final fun snapshot ()Landroid/graphics/Bitmap;
 }

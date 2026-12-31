@@ -59,6 +59,8 @@ dependencies {
     api(libs.compose.runtime)
     api(libs.compose.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.activity)
+    implementation(libs.core.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
 }

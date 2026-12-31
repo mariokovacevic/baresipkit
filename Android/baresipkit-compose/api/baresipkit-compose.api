@@ -102,6 +102,19 @@ public final class io/github/mariokovacevic/baresipkit/compose/BaresipPhoneCall 
 	public final fun switchCamera (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/mariokovacevic/baresipkit/compose/BaresipPictureInPictureState {
+	public static final field $stable I
+	public final fun attach (Lio/github/mariokovacevic/baresipkit/video/BaresipVideoView;)V
+	public final fun enter ()Z
+	public final fun isActive ()Z
+	public final fun isAvailable ()Z
+}
+
+public final class io/github/mariokovacevic/baresipkit/compose/BaresipPictureInPictureStateKt {
+	public static final fun rememberBaresipPictureInPicture (Lio/github/mariokovacevic/baresipkit/compose/BaresipPhoneCall;ZLandroidx/compose/runtime/Composer;II)Lio/github/mariokovacevic/baresipkit/compose/BaresipPictureInPictureState;
+	public static final fun rememberBaresipPictureInPicture (ZZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/runtime/Composer;II)Lio/github/mariokovacevic/baresipkit/compose/BaresipPictureInPictureState;
+}
+
 public final class io/github/mariokovacevic/baresipkit/compose/BaresipVideoSource : java/lang/Enum {
 	public static final field LOCAL Lio/github/mariokovacevic/baresipkit/compose/BaresipVideoSource;
 	public static final field REMOTE Lio/github/mariokovacevic/baresipkit/compose/BaresipVideoSource;

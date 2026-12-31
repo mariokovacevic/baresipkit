@@ -1,4 +1,6 @@
+import Combine
 import SwiftUI
+import UIKit
 import BaresipKit
 import BaresipKitSwiftUI
 import BaresipKitVideo
@@ -31,6 +33,11 @@ struct InCallView: View {
         }
         .background(Theme.callBackground.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .onReceive(model.pictureInPicture.$isActive.dropFirst()) { active in
+            if active, UIApplication.shared.applicationState == .active {
+                model.callMinimized = true
+            }
+        }
         .sheet(isPresented: $showMore) {
             CallMoreView()
                 .environmentObject(model)
@@ -71,6 +78,8 @@ struct InCallView: View {
         if model.receivingVideo, let call = model.activeCall {
             BaresipCallVideo(call: call) { view in
                 model.snapshots.register(view, for: call.id)
+                model.pictureInPicture.attach(to: view)
+                model.pictureInPictureCall = call.id
             }
             .accessibilityLabel("Remote video")
         } else if door != nil {
@@ -124,6 +133,7 @@ struct InCallView: View {
                 }
             }
             Spacer(minLength: 4)
+            PictureInPictureButton(pictureInPicture: model.pictureInPicture)
             chatButton
             VStack(alignment: .trailing, spacing: 6) {
                 if model.stats?.audio.isSecure == true {
@@ -235,5 +245,21 @@ struct InCallView: View {
 
     private var title: String {
         door?.title ?? model.currentRow?.title ?? "Call"
+    }
+}
+
+struct PictureInPictureButton: View {
+    @ObservedObject var pictureInPicture: BaresipPictureInPicture
+
+    var body: some View {
+        if pictureInPicture.isPossible {
+            Button {
+                pictureInPicture.start()
+            } label: {
+                RoundIcon(systemImage: "pip.enter", size: 44)
+            }
+            .accessibilityLabel("Picture in Picture")
+            .accessibilityIdentifier("call.pictureInPicture")
+        }
     }
 }

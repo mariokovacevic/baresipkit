@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.util.AttributeSet
+import android.util.Size
 import io.github.mariokovacevic.baresipkit.BaresipPixelFormat
 import io.github.mariokovacevic.baresipkit.BaresipVideoFrame
 import io.github.mariokovacevic.baresipkit.BaresipVideoRenderer
@@ -43,6 +44,11 @@ public class BaresipVideoView
         /** Whether the picture is mirrored, as for the front camera's preview. */
         @Volatile public var isMirrored: Boolean = false
 
+        @Volatile public var videoSize: Size? = null
+            private set
+
+        public var onVideoSize: ((Size) -> Unit)? = null
+
         private val lock = Any()
         private var pending: StagedFrame? = null
         private var latest: StagedFrame? = null
@@ -61,6 +67,7 @@ public class BaresipVideoView
                     synchronized(lock) {
                         pending = StagedFrame.of(frame, pending) ?: return
                     }
+                    updateSize(frame)
                     requestRender()
                 }
 
@@ -69,6 +76,17 @@ public class BaresipVideoView
                     height: Int,
                 ) = Unit
             }
+
+        private fun updateSize(frame: BaresipVideoFrame) {
+            val turned = frame.rotationDegrees % 180 != 0
+            val width = if (turned) frame.height else frame.width
+            val height = if (turned) frame.width else frame.height
+            val known = videoSize
+            if (known != null && known.width == width && known.height == height) return
+            val size = Size(width, height)
+            videoSize = size
+            post { onVideoSize?.invoke(size) }
+        }
 
         /** Clears the picture, for example when a call ends. */
         public fun flush() {

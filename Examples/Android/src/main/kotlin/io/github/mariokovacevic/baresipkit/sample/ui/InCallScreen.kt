@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -84,7 +85,9 @@ import androidx.compose.ui.unit.sp
 import io.github.mariokovacevic.baresipkit.BaresipCallStatistics
 import io.github.mariokovacevic.baresipkit.BaresipCandidateType
 import io.github.mariokovacevic.baresipkit.compose.BaresipCallVideo
+import io.github.mariokovacevic.baresipkit.compose.BaresipPictureInPictureState
 import io.github.mariokovacevic.baresipkit.compose.BaresipSelfView
+import io.github.mariokovacevic.baresipkit.compose.rememberBaresipPictureInPicture
 import io.github.mariokovacevic.baresipkit.sample.model.AppTab
 import io.github.mariokovacevic.baresipkit.sample.model.CallModel
 import io.github.mariokovacevic.baresipkit.sample.model.CallRow
@@ -135,6 +138,14 @@ fun InCallScreen(
     rememberTick()
     val door = model.doorFor(row.remoteUri)
     val call = model.phoneCall(row.id)
+    val pictureInPicture =
+        rememberBaresipPictureInPicture(
+            enabled = row.receivingVideo,
+            muted = row.muted,
+            onToggleMute = { model.act { toggleMute() } },
+            onHangUp = { model.act { hangUp() } },
+        )
+    val inWindow = pictureInPicture.isActive
     Column(
         Modifier
             .fillMaxSize()
@@ -147,8 +158,10 @@ fun InCallScreen(
                 row.receivingVideo && call != null ->
                     BaresipCallVideo(call, Modifier.fillMaxSize().semantics { contentDescription = "Remote video" }) { view ->
                         model.snapshots.register(view, call.id)
+                        pictureInPicture.attach(view)
                     }
                 row.receivingVideo && model.demoMode -> DemoDoorView(Modifier.fillMaxSize())
+                inWindow -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Avatar(row.initials, size = 72.dp) }
                 door != null ->
                     Column(Modifier.fillMaxWidth().padding(top = 150.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Outlined.Person, contentDescription = null, tint = Palette.pictureMark, modifier = Modifier.size(130.dp))
@@ -156,19 +169,24 @@ fun InCallScreen(
                     }
                 else -> Box(Modifier.fillMaxWidth().padding(top = 150.dp), contentAlignment = Alignment.TopCenter) { Avatar(row.initials, size = 120.dp) }
             }
-            Column(Modifier.fillMaxSize()) {
-                CallHeader(model, row, door?.title ?: row.title)
-                if (call != null) {
-                    Box(Modifier.fillMaxWidth().padding(top = 16.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
-                        BaresipSelfView(call, Modifier.testTag("call.selfView"), size = DpSize(88.dp, 118.dp))
+            if (!inWindow) {
+                Column(Modifier.fillMaxSize()) {
+                    CallHeader(model, row, door?.title ?: row.title, pictureInPicture)
+                    if (call != null) {
+                        Box(Modifier.fillMaxWidth().padding(top = 16.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
+                            BaresipSelfView(call, Modifier.testTag("call.selfView"), size = DpSize(88.dp, 118.dp))
+                        }
                     }
+                    Spacer(Modifier.weight(1f))
+                    CallNotes(model, row)
                 }
-                Spacer(Modifier.weight(1f))
-                CallNotes(model, row)
             }
         }
-        InCallControls(model, row, onMore = { showMore = true }, onOutputs = { showOutputs = true })
+        if (!inWindow) {
+            InCallControls(model, row, onMore = { showMore = true }, onOutputs = { showOutputs = true })
+        }
     }
+    if (inWindow) return
     if (showMore) MoreSheet(model, row) { showMore = false }
     if (showOutputs) OutputsSheet(model) { showOutputs = false }
     model.showCallChat?.let { peer -> ChatSheet(model, peer) }
@@ -184,6 +202,7 @@ private fun CallHeader(
     model: CallModel,
     row: CallRow,
     title: String,
+    pictureInPicture: BaresipPictureInPictureState,
 ) {
     Row(
         Modifier
@@ -215,6 +234,11 @@ private fun CallHeader(
                     color = color,
                     modifier = Modifier.testTag("call.state").semantics { stateDescription = row.state.name },
                 )
+            }
+        }
+        if (pictureInPicture.isAvailable) {
+            RoundIcon(Icons.Outlined.PictureInPictureAlt, "Picture in picture", Modifier.testTag("call.pictureInPicture")) {
+                pictureInPicture.enter()
             }
         }
         ChatButton(model, row)

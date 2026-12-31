@@ -1,0 +1,94 @@
+package io.github.mariokovacevic.baresipkit.sample
+
+import android.content.Intent
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import io.github.mariokovacevic.baresipkit.sample.model.CallModel
+import io.github.mariokovacevic.baresipkit.sample.model.demoRing
+import io.github.mariokovacevic.baresipkit.sample.model.endDemoCall
+import io.github.mariokovacevic.baresipkit.sample.model.seedDemo
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PictureInPictureTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val application = ApplicationProvider.getApplicationContext<SampleApplication>()
+
+    @Test
+    fun videoCallKeepsAWindowUntilItEnds() =
+        inDemoCall { activity ->
+            device.pressHome()
+            assertTrue(waitFor { activity.isInPictureInPictureMode })
+            onMain { endDemoCall() }
+            assertTrue(waitFor { !activity.isInPictureInPictureMode })
+        }
+
+    @Test
+    fun buttonOpensTheWindow() =
+        inDemoCall { activity ->
+            device.findObject(By.res("call.pictureInPicture")).click()
+            assertTrue(waitFor { activity.isInPictureInPictureMode })
+            onMain { endDemoCall() }
+            assertTrue(waitFor { !activity.isInPictureInPictureMode })
+        }
+
+    @Test
+    fun audioCallOpensNoWindow() =
+        inDemoCall { activity ->
+            onMain { demoCall = demoCall?.copy(receivingVideo = false) }
+            assertTrue(device.wait(Until.gone(By.res("call.pictureInPicture")), TIMEOUT))
+            device.pressHome()
+            assertFalse(waitFor(SETTLE) { activity.isInPictureInPictureMode })
+            onMain { endDemoCall() }
+        }
+
+    private fun inDemoCall(test: (MainActivity) -> Unit) {
+        val intent =
+            Intent(application, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_FRESH, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            lateinit var activity: MainActivity
+            scenario.onActivity { activity = it }
+            assertNotNull(device.wait(Until.findObject(By.res("setup.title")), TIMEOUT))
+            onMain {
+                seedDemo()
+                demoRing()
+            }
+            assertNotNull(device.wait(Until.findObject(By.res("incoming.answer")), TIMEOUT))
+            device.findObject(By.res("incoming.answer")).click()
+            assertNotNull(device.wait(Until.findObject(By.res("call.pictureInPicture")), TIMEOUT))
+            test(activity)
+        }
+    }
+
+    private fun onMain(action: CallModel.() -> Unit) = instrumentation.runOnMainSync { application.model.action() }
+
+    private fun waitFor(
+        timeout: Long = TIMEOUT,
+        condition: () -> Boolean,
+    ): Boolean {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (condition()) return true
+            SystemClock.sleep(100)
+        }
+        return condition()
+    }
+
+    private companion object {
+        const val TIMEOUT = 15_000L
+        const val SETTLE = 3_000L
+    }
+}

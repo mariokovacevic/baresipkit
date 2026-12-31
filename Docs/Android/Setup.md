@@ -24,7 +24,7 @@ differ where they must is in [Platforms.md](../Platforms.md).
 | `baresipkit-video` | `BaresipVideoView` (OpenGL ES), `BaresipCamera` (Camera2 into the engine's camera source) | You show or send video |
 | `baresipkit-telecom` | `BaresipTelecomAdapter`: calls in Telecom through Jetpack core-telecom, push-to-INVITE matching; `BaresipRedialRequest` for calls asked for with a `sip:` or `tel:` intent | You want the system to know your calls (recommended) |
 | `baresipkit-push` | `BaresipPushAdapter`: Firebase tokens as `Contact` parameters, pushed calls | You receive calls while the app is not running |
-| `baresipkit-compose` | `BaresipPhone`, `BaresipPhoneCall`, `BaresipCallVideo`, `BaresipCameraPreview` | You build the UI in Compose |
+| `baresipkit-compose` | `BaresipPhone`, `BaresipPhoneCall`, `BaresipCallVideo`, `BaresipCameraPreview`, `rememberBaresipPictureInPicture` | You build the UI in Compose |
 
 ## Requirements
 
@@ -139,6 +139,24 @@ focus for voice communication, sets `MODE_IN_COMMUNICATION` and tells the engine
 `baresipkit-video` declares, before the first video call. Then show a call's video with
 `BaresipCallVideo(engine, call)` in Compose or a `BaresipVideoView` attached with
 `engine.setVideoRenderer(call, view.renderer)`. H.264 is coded by MediaCodec and VP8 by libvpx.
+
+**Picture in Picture.** Set `android:supportsPictureInPicture="true"` on the activity that shows
+the call, and `android:configChanges` with at least
+`screenSize|smallestScreenSize|screenLayout|orientation`, so it is not recreated. The activity has
+to be a `ComponentActivity`. On the call screen:
+
+```kotlin
+val pictureInPicture = rememberBaresipPictureInPicture(call)
+BaresipCallVideo(call, Modifier.fillMaxSize(), onView = pictureInPicture::attach)
+if (!pictureInPicture.isActive) CallControls(call, onSmallWindow = { pictureInPicture.enter() })
+```
+
+The window opens when the user leaves the app while the other side's video is received, or with
+`enter()`, and has buttons to mute and hang up. Android shrinks the whole activity, so show only
+the video while `isActive` is `true`. The window closes when the composable leaves the screen, as
+when the call ends. When calls go through your own code, use the overload with `enabled`, `muted`,
+`onToggleMute` and `onHangUp`. To translate the buttons, override the strings
+`baresipkit_pip_mute`, `baresipkit_pip_unmute` and `baresipkit_pip_hang_up`.
 
 **Network and lifecycle.** `BaresipNetworkMonitor(context, engine).start()` tells the engine
 when the default network changes, so registrations and calls move to it.
@@ -278,6 +296,7 @@ Before shipping a VoIP app built on BaresipKit for Android:
 | Manifest | `RECORD_AUDIO`; `BLUETOOTH_CONNECT` for Bluetooth headsets unless `baresipkit-telecom` merges it. The libraries declare the rest, see [What the libraries add to the manifest](#what-the-libraries-add-to-the-manifest) |
 | Manifest | For Telecom: `MANAGE_OWN_CALLS`, and a foreground service of type `phoneCall` (with `microphone` and `camera` for video calls) with the matching `FOREGROUND_SERVICE_*` permissions |
 | Manifest | For incoming calls: `POST_NOTIFICATIONS` and `USE_FULL_SCREEN_INTENT`, so the ring screen shows over the lock screen |
+| Manifest | For Picture in Picture: `android:supportsPictureInPicture="true"` on the call's activity |
 | Runtime | Ask for the microphone, camera and notification permissions before the first call |
 | Firebase | A Firebase project, its `google-services.json`, and a `FirebaseMessagingService` that forwards tokens and messages to `BaresipPushAdapter`; send calls as high-priority data messages |
 | SIP server | Reads the push parameters from the `Contact` and sends a push for a call to a registered device |

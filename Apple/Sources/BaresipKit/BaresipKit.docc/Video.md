@@ -70,6 +70,37 @@ let image = videoView.snapshot()            // the frame on screen
 let image = frame.makeImage()               // any frame from a renderer
 ```
 
+### Picture in Picture
+
+`BaresipPictureInPicture` from `BaresipKitVideo` keeps the other side's video in a small system
+window while the user is in another app. Keep one object for the app, attach it to the remote
+view, and stop it when the call ends:
+
+```swift
+@StateObject private var pictureInPicture = BaresipPictureInPicture()
+
+BaresipCallVideo(engine: engine, callID: call) { view in
+    pictureInPicture.attach(to: view)
+}
+
+pictureInPicture.onRestore = { showCallScreen() }
+pictureInPicture.stop()
+```
+
+- The window opens on its own when the app is left while the attached view is on screen, unless
+  `startsAutomatically` is `false`. `start()` opens it from a button; show the button while
+  `isPossible` is `true`.
+- The app needs the `audio` and `voip` background modes, as for any call.
+- `onRestore` is called when the user taps the window to return; show the call screen again there.
+- The view may leave the screen while the window is open: it keeps its video until the window
+  closes. The window does not follow the call, so call `stop()` when the call ends, or it stays
+  open with the last picture.
+- iOS gives this kind of window no mute or hang-up buttons.
+- Your camera keeps sending where `AVCaptureSession.isMultitaskingCameraAccessSupported` is
+  `true`: from iOS 18 in apps with the `voip` background mode. Elsewhere iOS pauses the camera
+  until the user returns; the other side's video and the audio go on.
+- Picture in Picture does not work on the iPhone simulator.
+
 ### Picture updates
 
 When received video is damaged or starts without a key frame, the engine asks the peer for a new
