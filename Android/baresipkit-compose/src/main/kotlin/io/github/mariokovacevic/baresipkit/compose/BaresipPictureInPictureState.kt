@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
+import androidx.lifecycle.Lifecycle
 import io.github.mariokovacevic.baresipkit.video.BaresipVideoView
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -142,9 +143,9 @@ public class BaresipPictureInPictureState internal constructor(
         enabled = false
         apply()
         releaseView()
-        if (activity.isInWindow() && !activity.isChangingConfigurations && !activity.isFinishing) {
-            activity.moveTaskToBack(false)
-        }
+        val resumed = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        if (activity.isChangingConfigurations || (resumed && !activity.isInPictureInPictureMode)) return
+        activity.leaveWindow(LEAVE_ATTEMPTS)
     }
 
     private fun releaseView() {
@@ -262,13 +263,25 @@ public fun rememberBaresipPictureInPicture(
     )
 }
 
+private const val LEAVE_ATTEMPTS = 30
+private const val LEAVE_INTERVAL_MILLIS = 100L
+
+private fun ComponentActivity.leaveWindow(attempts: Int) {
+    if (isFinishing || isDestroyed) return
+    if (isInWindow()) {
+        moveTaskToBack(false)
+    } else if (attempts > 0) {
+        window.decorView.postDelayed({ leaveWindow(attempts - 1) }, LEAVE_INTERVAL_MILLIS)
+    }
+}
+
 private fun ComponentActivity?.isInWindow(): Boolean = this != null && isInPictureInPictureMode && !hasWindowFocus() && !fillsTheScreen()
 
 private fun ComponentActivity.fillsTheScreen(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
-    val window = windowManager.currentWindowMetrics.bounds
+    val window = window.decorView
     val screen = display?.mode ?: return false
-    return PictureInPictureGeometry.fills(window.width(), window.height(), screen.physicalWidth, screen.physicalHeight)
+    return PictureInPictureGeometry.fills(window.width, window.height, screen.physicalWidth, screen.physicalHeight)
 }
 
 private tailrec fun Context.componentActivity(): ComponentActivity? =
